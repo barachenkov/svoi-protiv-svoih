@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.18</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.19</title>
 
 <style>
 *{
@@ -277,7 +277,7 @@ h1{
 #dpad{
  position:absolute;
  left:1.6cqw; bottom:4.2cqw;
- width:23.2cqw; height:23.2cqw;
+ width:23.2cqw; height:15.8cqw;
  pointer-events:none;
 }
 #dpad .dbtn{
@@ -309,10 +309,8 @@ h1{
 #tUp{left:7.9cqw;top:0}
 #tUpR{left:15.8cqw;top:0}
 #tLeft{left:0;top:7.9cqw}
+#tDown{left:7.9cqw;top:7.9cqw}
 #tRight{left:15.8cqw;top:7.9cqw}
-#tDownL{left:0;top:15.8cqw}
-#tDown{left:7.9cqw;top:15.8cqw}
-#tDownR{left:15.8cqw;top:15.8cqw}
 #tPunch{right:27.6cqw;bottom:4.6cqw}
 #tKick{right:4.5cqw;bottom:4.6cqw}
 #tBlock{right:20.6cqw;bottom:5.4cqw}
@@ -370,14 +368,12 @@ h1{
 
 <div id="touchUI" class="hidden">
  <div id="dpad" aria-label="Движение">
-  <button class="dbtn" id="tUpL" aria-label="Вверх-влево">&#8598;</button>
-  <button class="dbtn" id="tUp" aria-label="Прыжок">&#8593;</button>
-  <button class="dbtn" id="tUpR" aria-label="Вверх-вправо">&#8599;</button>
-  <button class="dbtn" id="tLeft" aria-label="Влево">&#8592;</button>
-  <button class="dbtn" id="tRight" aria-label="Вправо">&#8594;</button>
-  <button class="dbtn" id="tDownL" aria-label="Вниз-влево">&#8601;</button>
-  <button class="dbtn" id="tDown" aria-label="Присесть">&#8595;</button>
-  <button class="dbtn" id="tDownR" aria-label="Вниз-вправо">&#8600;</button>
+  <button class="dbtn" id="tUpL" aria-label="Прыжок назад">&#8598;</button>
+  <button class="dbtn" id="tUp" aria-label="Прыжок">&#9650;</button>
+  <button class="dbtn" id="tUpR" aria-label="Прыжок вперёд">&#8599;</button>
+  <button class="dbtn" id="tLeft" aria-label="Влево">&#9664;</button>
+  <button class="dbtn" id="tDown" aria-label="Присесть">&#9660;</button>
+  <button class="dbtn" id="tRight" aria-label="Вправо">&#9654;</button>
  </div>
  <button class="tbtn" id="tHeavy" aria-label="Тяжёлый">ТЯЖ</button>
  <button class="tbtn tult" id="tUlt" aria-label="Супер">СУПЕР</button>
@@ -1057,7 +1053,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.18",
+ text("ALPHA 0.5.9.19",
  800,151,17,"#e0d6bc");
 }
 
@@ -1174,8 +1170,6 @@ if(TOUCH_DEVICE){
  bindTouch("tDown","KeyS","hold");
  bindTouchDir("tUpL",["KeyW","KeyA"]);
  bindTouchDir("tUpR",["KeyW","KeyD"]);
- bindTouchDir("tDownL",["KeyS","KeyA"]);
- bindTouchDir("tDownR",["KeyS","KeyD"]);
  bindTouch("tPunch","KeyF","tap");
  bindTouch("tKick","KeyG","tap");
  bindTouch("tHeavy","KeyH","tap");
@@ -1228,7 +1222,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.18 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.19 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -2229,7 +2223,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.18";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.19";
 }
 
 function tournament() {
@@ -5511,7 +5505,7 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.18",1550,878,15,
+ text("ALPHA 0.5.9.19",1550,878,15,
   "#9b9094","right");
 }
 
