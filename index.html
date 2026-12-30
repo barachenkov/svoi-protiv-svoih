@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.10.1</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.17</title>
 
 <style>
 *{
@@ -237,14 +237,13 @@ h1{
  width:10cqw;
  height:10cqw;
  border-radius:50%;
- border:.28cqw solid #cf9d40;
  background:radial-gradient(circle at 35% 30%,#3a3c4ecc,#0c0d15d9);
  color:#ffe2ae;
  font-family:Impact,"Arial Black",sans-serif;
  font-size:2.5cqw;
  letter-spacing:.08cqw;
  text-shadow:0 .15cqw .3cqw rgba(0,0,0,.85);
- opacity:.55;
+ opacity:.45;
  -webkit-tap-highlight-color:transparent;
  transition:opacity .15s,transform .1s,box-shadow .2s;
 }
@@ -252,6 +251,16 @@ h1{
  opacity:.95;
  transform:scale(1.07);
  background:linear-gradient(#753014d9,#351009f2);
+}
+#touchUI .tbtn.tbig{
+ width:15cqw;
+ height:15cqw;
+ font-size:3.4cqw;
+}
+#touchUI .tbtn.tsmall{
+ width:6.8cqw;
+ height:6.8cqw;
+ font-size:1.7cqw;
 }
 #touchUI .tult{
  width:12.5cqw;
@@ -265,16 +274,42 @@ h1{
  border-color:#ffcf55;
  box-shadow:0 0 2.4cqw #ffc23899;
 }
-#tLeft{left:2.2cqw;bottom:7cqw}
-#tDown{left:12.9cqw;bottom:7cqw}
-#tRight{left:23.6cqw;bottom:7cqw}
-#tJump{left:12.9cqw;bottom:18.2cqw}
-#tPunch{right:31.5cqw;bottom:7cqw}
-#tKick{right:20.8cqw;bottom:7cqw}
-#tBlock{right:10.1cqw;bottom:7cqw}
-#tGrab{right:25.5cqw;bottom:18.2cqw}
-#tHeavy{right:14.8cqw;bottom:18.2cqw}
-#tUlt{right:2cqw;bottom:17cqw}
+#joy{
+ position:absolute;
+ left:2cqw; bottom:5.6cqw;
+ width:23cqw; height:23cqw;
+ border-radius:50%;
+ pointer-events:auto;
+ touch-action:none;
+ background:radial-gradient(circle at 50% 42%,#14162a80,#0c0d15b3);
+ border:.2cqw solid #cf9d4066;
+ opacity:.6;
+ transition:opacity .15s;
+}
+#joy.jact{opacity:.9}
+#joyStick{
+ position:absolute;
+ left:50%; top:50%;
+ width:10.5cqw; height:10.5cqw;
+ margin:-5.25cqw 0 0 -5.25cqw;
+ border-radius:50%;
+ pointer-events:none;
+ background:radial-gradient(circle at 35% 30%,#4a4c5ee6,#161826e6);
+ border:.25cqw solid #cf9d40;
+ box-shadow:0 .2cqw .6cqw rgba(0,0,0,.6);
+ transform:translate(0,0);
+}
+#joyStick::after{
+ content:"";
+ position:absolute; inset:26%;
+ border-radius:50%;
+ background:radial-gradient(circle at 40% 35%,#ffe2ae33,transparent 70%);
+}
+#tPunch{right:27.6cqw;bottom:4.6cqw}
+#tKick{right:4.5cqw;bottom:4.6cqw}
+#tBlock{right:20.6cqw;bottom:5.4cqw}
+#tHeavy{right:34cqw;bottom:19.5cqw}
+#tUlt{right:2cqw;bottom:20cqw}
 </style>
 <base target="_blank">
 </head>
@@ -305,7 +340,7 @@ h1{
  <button class="start" onclick="startSelection()">
 НАЧАТЬ
  </button>
- <div class="subtitle">7 БОЙЦОВ • 6 АРЕН В ПРОЕКТЕ</div>
+ <div class="subtitle">7 БОЙЦОВ • 15 АРЕН В ПРОЕКТЕ</div>
 </div>
 
 <div id="select" class="screen hidden">
@@ -326,16 +361,14 @@ h1{
 </div>
 
 <div id="touchUI" class="hidden">
- <button class="tbtn" id="tLeft" aria-label="Влево">◀</button>
- <button class="tbtn" id="tRight" aria-label="Вправо">▶</button>
- <button class="tbtn" id="tJump" aria-label="Прыжок">▲</button>
- <button class="tbtn" id="tDown" aria-label="Присесть">▼</button>
- <button class="tbtn" id="tGrab" aria-label="Захват">ХВАТ</button>
+ <div id="joy" aria-label="Движение">
+  <div id="joyStick"></div>
+ </div>
  <button class="tbtn" id="tHeavy" aria-label="Тяжёлый">ТЯЖ</button>
  <button class="tbtn tult" id="tUlt" aria-label="Супер">СУПЕР</button>
- <button class="tbtn" id="tPunch" aria-label="Рука">РУКА</button>
- <button class="tbtn" id="tKick" aria-label="Нога">НОГА</button>
- <button class="tbtn" id="tBlock" aria-label="Блок">БЛОК</button>
+ <button class="tbtn tbig" id="tPunch" aria-label="Рука">РУКА</button>
+ <button class="tbtn tbig" id="tKick" aria-label="Нога">НОГА</button>
+ <button class="tbtn tsmall" id="tBlock" aria-label="Блок">БЛОК</button>
 </div>
 
 <div id="status"></div>
@@ -1009,7 +1042,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.10.1",
+ text("ALPHA 0.5.9.17",
  800,151,17,"#e0d6bc");
 }
 
@@ -1076,14 +1109,8 @@ function bindTouch(id,code,mode){
   e.preventDefault();
   try{el.setPointerCapture(e.pointerId)}catch(err){}
   el.classList.add("tact");
-  if(mode==="grab"){
-   pressed.add(controls[0].punch);
-   const p=players[0];
-   if(p)p.wantGrab=true;
-  }else{
-   if(mode==="hold")keys.add(code);
-   pressed.add(code);
-  }
+  if(mode==="hold")keys.add(code);
+  pressed.add(code);
  });
  const release=e=>{
   el.classList.remove("tact");
@@ -1095,16 +1122,58 @@ function bindTouch(id,code,mode){
 }
 
 if(TOUCH_DEVICE){
- bindTouch("tLeft","KeyA","hold");
- bindTouch("tRight","KeyD","hold");
- bindTouch("tJump","KeyW","tap");
- bindTouch("tDown","KeyS","hold");
+ // Виртуальный джойстик: вверх — прыжок, вниз — присед, влево/вправо — ходьба
+ const joy=$("joy"), joyStick=$("joyStick");
+ const joyS={on:false,id:null,cx:0,cy:0,R:1,up:false,down:false};
+
+ function joyDead(){return joyS.R*.36;}
+ function joyReset(){
+  keys.delete("KeyA");keys.delete("KeyD");keys.delete("KeyS");
+  joyS.on=false;joyS.up=false;joyS.down=false;
+  joyStick.style.transform="translate(0,0)";
+  joy.classList.remove("jact");
+ }
+ function joyUpdate(e){
+  const R=joyS.R;
+  let dx=e.clientX-joyS.cx, dy=e.clientY-joyS.cy;
+  const len=Math.hypot(dx,dy);
+  if(len>R){dx=dx/len*R;dy=dy/len*R;}
+  joyStick.style.transform="translate("+dx+"px,"+dy+"px)";
+  const D=joyDead();
+  if(dx<-D)keys.add("KeyA");else keys.delete("KeyA");
+  if(dx>D)keys.add("KeyD");else keys.delete("KeyD");
+  if(dy>D){
+  if(!joyS.down){joyS.down=true;pressed.add("KeyS");}
+ }else joyS.down=false;
+ if(dy>D)keys.add("KeyS");else keys.delete("KeyS");
+  if(dy<-D){
+   if(!joyS.up){joyS.up=true;pressed.add("KeyW");}
+  }else joyS.up=false;
+ }
+ joy.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  try{joy.setPointerCapture(e.pointerId)}catch(err){}
+  const r=joy.getBoundingClientRect();
+  joyS.on=true;joyS.id=e.pointerId;
+  joyS.cx=r.left+r.width/2;
+  joyS.cy=r.top+r.height/2;
+  joyS.R=r.width/2*.82;
+  joy.classList.add("jact");
+  joyUpdate(e);
+ });
+ joy.addEventListener("pointermove",e=>{
+  if(!joyS.on||e.pointerId!==joyS.id)return;
+  e.preventDefault();
+  joyUpdate(e);
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(t=>
+  joy.addEventListener(t,joyReset)
+ );
  bindTouch("tPunch","KeyF","tap");
  bindTouch("tKick","KeyG","tap");
  bindTouch("tHeavy","KeyH","tap");
  bindTouch("tBlock","KeyR","hold");
  bindTouch("tUlt","KeyT","tap");
- bindTouch("tGrab",null,"grab");
  $("touchUI").addEventListener("contextmenu",e=>e.preventDefault());
 }
 
@@ -1152,7 +1221,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.10.1 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.17 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -1229,6 +1298,9 @@ requestAnimationFrame(loop);
  object-fit:cover;
  object-position:center 18%;
 }
+
+.winLayout.soloText .winTextCol{align-items:center;}
+.winLayout.soloText #a3stats{text-align:center;}
 
 .winTextCol{
  display:flex; flex-direction:column;
@@ -1451,6 +1523,9 @@ requestAnimationFrame(loop);
 <button class="a3button" onclick="A3.tournament()">
  🏆 ТУРНИР
 </button>
+<button class="a3button" onclick="A3.arcadeStart()">
+ 🧟 АРКАДА
+</button>
  <button id="a3difficulty" class="a3button"
  onclick="A3.changeDifficulty()">
  СЛОЖНОСТЬ: НОРМАЛЬНАЯ
@@ -1479,7 +1554,7 @@ requestAnimationFrame(loop);
 
 <div id="resultScreen" class="screen hidden">
  <div id="a3winLayout" class="winLayout">
-  <div class="winPhotoBox">
+  <div class="winPhotoBox" id="a3winPhoto">
    <img id="a3winImg" alt="Победитель">
   </div>
   <div class="winTextCol">
@@ -1547,7 +1622,8 @@ const GAME_MUSIC = {
     "music/igrovye-avtomaty.mp3",
     "music/voentorg.mp3",
     "music/avtomasterskaya.mp3",
-    "music/billiard.mp3"
+    "music/billiard.mp3",
+    "music/zombie-city.mp3"
   ]
 };
 
@@ -1615,6 +1691,7 @@ window.addEventListener("pointerdown", () => {
 const GAME_SFX = {
   hit: "sounds/hit.mp3",
   kick: "sounds/kick.mp3",
+  dashKick: "sounds/dash-kick.mp3",
   heavyHit: "sounds/heavy-hit.mp3",
   uppercut: "sounds/uppercut.mp3",
   groundSlam: "sounds/groundSlam.mp3",
@@ -1648,7 +1725,7 @@ Object.entries(GAME_SFX).forEach(([name, file]) => {
   preloaded.preload = "auto";
   preloaded.addEventListener("error", () => {
     // Файла нет — подменяем запасным, чтобы свист промаха не молчал
-    sfxCache.set(name, name === "whiff" ? new Audio("sounds/kick.mp3") : name === "toasty" ? new Audio("sounds/super.mp3") : name.startsWith("super_") ? new Audio("sounds/super.mp3") : preloaded);
+    sfxCache.set(name, name === "whiff" ? new Audio("sounds/kick.mp3") : name === "dashKick" ? new Audio("sounds/kick.mp3") : name === "toasty" ? new Audio("sounds/super.mp3") : name.startsWith("super_") ? new Audio("sounds/super.mp3") : preloaded);
   });
   sfxCache.set(name, preloaded);
 });
@@ -1687,7 +1764,8 @@ const ARENA_IMAGES = [
   "arenas/igrovye-avtomaty.png",
   "arenas/voentorg.png",
   "arenas/avtomasterskaya.png",
-  "arenas/billiard.png"
+  "arenas/billiard.png",
+  "arenas/zombie-city.png"
 ];
 
 const dialogues = {
@@ -1895,6 +1973,23 @@ let tournamentMode = false;
 let tournamentStep = 0;
 let tournamentPlayer = 0;
 
+let arcadeMode = false;
+let arcadeWave = 1;
+let arcadeSpawned = 0;
+let arcadeToSpawn = 0;
+let arcadeGap = 6;
+let arcadeSpawnTimer = 0;
+let arcadePhase = "intro";
+
+const ARCADE_WAVES = [
+  { count: 3, gap: 6 },
+  { count: 4, gap: 5 },
+  { count: 5, gap: 4 },
+  { count: 6, gap: 3 },
+  { count: 8, gap: 2.5 }
+];
+const ZOMBIE_ARENA = 15;
+
 let tournamentOpponents = [];
 
 // Накопительная статистика всего турнира
@@ -2011,6 +2106,13 @@ const arenaData = [
     sky: ["#171014", "#3a2a1e"],
     ground: "#2e2a26",
     accent: "#e8b85d"
+  },
+  {
+    name: "ЗОМБИ-ГОРОД",
+    subtitle: "Королевская битва — 5 волн",
+    sky: ["#0b0d12", "#3a1f18"],
+    ground: "#2b2622",
+    accent: "#8fd44a"
   }
 ];
 let difficulty=1;
@@ -2108,6 +2210,7 @@ function home() {
   tournamentMode = false;
   tournamentStep = 0;
   tournamentPlayer = 0;
+  arcadeMode = false;
 
   playMusic(GAME_MUSIC.menu);
 
@@ -2119,7 +2222,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.10.1";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.17";
 }
 
 function tournament() {
@@ -2159,6 +2262,7 @@ function buildArenaCards() {
   container.innerHTML = "";
 
   arenaData.forEach((arenaItem, index) => {
+    if (index >= 15) return;
     const button = document.createElement("button");
     button.className =
       "arena-card" +
@@ -2184,7 +2288,7 @@ function buildArenaCards() {
 }
 
 function randomArena() {
-  selectedArena = Math.floor(Math.random() * arenaData.length);
+  selectedArena = Math.floor(Math.random() * (arenaData.length - 1));
   start();
 }
 
@@ -2196,6 +2300,7 @@ function backToFighters() {
   screen("select");
 }
 function choose(type){
+  arcadeMode = false;
   mode = type;
   originalSelection();
   screen("select");
@@ -2273,6 +2378,7 @@ uppercutFatigue: 0,
 }
 
 function start() {
+  if (arcadeMode) { startArcade(); return; }
   if (chosen.length < 2) return;
 
   // Музыка выбранной арены запускается
@@ -2283,20 +2389,28 @@ function start() {
   state = "battle";
 
   /*
-   * В обычном режиме start() начинает новый матч,
-   * поэтому счёт раундов сбрасывается.
-   *
-   * В турнире tournament() уже устанавливает счёт
-   * [0, 0] перед первым боем.
-   * При переходе к следующему сопернику
-   * start() вызывается повторно, но счёт нового
-   * матча уже не нужно устанавливать здесь,
-   * потому что его нужно контролировать отдельно.
+   * start() всегда начинает новый матч: и в обычном
+   * режиме, и в турнире (в том числе после реванша
+   * в турнире) счёт раундов обязан сбрасываться.
+   * Раньше в турнире сброса не было, и после
+   * проигранного матча счёт вида 0:2 оставался,
+   * из-за чего победный реванш всё равно показывал
+   * «ПОБЕДИЛ СОПЕРНИК» и турнир застревал.
    */
-  if (!tournamentMode) {
-    scores = [0, 0];
-    round = 1;
+  /*
+   * ЧИСТОЕ ПРОХОЖДЕНИЕ ТУРНИРА: если предыдущий матч
+   * проигран (соперник набрал нужное число побед) и
+   * стартует реванш, накопленная статистика турнира
+   * (урон, попадания, комбо, суперы, время) обнуляется.
+   * На экране чемпиона считаются только бои чистого
+   * прохождения — без попыток после поражений.
+   */
+  if (tournamentMode && tourStats && scores[1] >= roundsToWin) {
+    tourStats = { damage: 0, hits: 0, maxCombo: 0, supers: 0, time: 0 };
   }
+
+  scores = [0, 0];
+  round = 1;
 
   screen(null);
   resetRound();
@@ -2378,10 +2492,10 @@ function number(x,y,value,color){
  });
 }
 
-function hit(target, attacker, base, force, ultimate = false) {
+function hit(target, attacker, base, force, ultimate = false, unblockable = false) {
   if (target.hp <= 0 || target.isBall || target.grabbedBy || target.wallSlam || target.zeza) return;
 
-  const blocked = target.block && target.dir === Math.sign(attacker.x - target.x);
+  const blocked = !unblockable && target.block && target.dir === Math.sign(attacker.x - target.x);
 
   let damage = Math.round(base * (1 - target.stats.def * .0017));
 
@@ -2418,10 +2532,14 @@ function hit(target, attacker, base, force, ultimate = false) {
   attacker.totalDamage += damage;
 
   if (!ultimate) {
-    attacker.meter = clamp(attacker.meter + 15, 0, 100);
+    if (!(arcadeMode && attacker.arcadeEnemy)) {
+      attacker.meter = clamp(attacker.meter + 15, 0, 100);
+    }
   }
 
-  target.meter = clamp(target.meter + 10, 0, 100);
+  if (!(arcadeMode && target.arcadeEnemy)) {
+    target.meter = clamp(target.meter + 10, 0, 100);
+  }
 
   attacker.combo = attacker.comboTime > 0 ? attacker.combo + 1 : 1;
   attacker.comboTime = .85;
@@ -2547,6 +2665,13 @@ function attack(p,kind){
     reach: 215,
     damage: 58,
     force: 210
+  },
+  dashKick: {
+    duration: .8,
+    active: .55,
+    reach: 235,
+    damage: 250,
+    force: 500
   }
 }[kind];
 
@@ -2566,6 +2691,7 @@ function attack(p,kind){
  if(kind==="uppercut"){
   p.uppercutFatigue=2.2;
  }
+ if(kind==="dashKick")playSfx("dashKick",.85);
 }
 
 function resolveAttack(p,enemy,dt){
@@ -2574,6 +2700,26 @@ function resolveAttack(p,enemy,dt){
  const a=p.attack;
 
  a.elapsed+=dt;
+
+ // РЫВОК-УДАР: пока враг вне зоны — летим к нему кречерским шагом
+ if (a.kind === "dashKick" && !a.hit && p.y >= floor) {
+   const dx = enemy.x - p.x;
+   const distance = Math.abs(dx);
+   if (a.elapsed >= a.duration) { p.attack = null; return; }
+   if (distance > 175) {
+     const step = Math.min(1650 * dt, distance - 168);
+     p.x = clamp(p.x + Math.sign(dx) * step, 95, W - 95);
+     p.dir = Math.sign(dx) || p.dir;
+     // след-призраки (как у Джонни Кейджа)
+     if (!p.lastTrailT || time - p.lastTrailT > .035) {
+       p.dashTrail = p.dashTrail || [];
+       p.dashTrail.push({ x: p.x, y: p.y, life: .3 });
+       p.lastTrailT = time;
+     }
+     return;
+   }
+   a.elapsed = a.active; // долетели — бьём
+ }
 
  if(!a.hit&&a.elapsed>=a.active){
   a.hit=true;
@@ -2615,7 +2761,9 @@ if (
     enemy,
     p,
     (a.damage + p.stats.power * .31) * aerialBonus * fatigueMult,
-    a.force
+    a.force,
+    false,
+    a.kind === "dashKick"
   );
 }
 
@@ -2842,6 +2990,12 @@ function control(p, enemy, map) {
     if (!thrown && pressed.has(map.ult)) {
         ultimate(p, enemy);
     }
+    // РЫВОК-УДАР: ВПЕРЕД, ВПЕРЕД + НОГА (пробивает блок)
+    else if (p.y >= floor && !p.crouch && (p.fwdTaps || 0) >= 2 &&
+        time - (p.lastFwdTap || -9) < .45 && pressed.has(map.kick)) {
+        p.fwdTaps = 0;
+        attack(p, "dashKick");
+    }
     // УДАР О ЗЕМЛЮ: Вниз, Вниз+Рука (после свежего нажатия вниз)
     else if (p.crouch && pressed.has(map.punch) && time - (p.downAt || -9) < .6) {
         attack(p, "groundSlam");
@@ -2953,7 +3107,12 @@ function bot(p,enemy,dt){
   else if(dist>185){
    p.aiMove=direction;
 
-   if(r<.065&&p.y>=floor){
+   // РЫВОК-УДАР: враг далеко — ИИ может рвануть (в аркаде не использует)
+   if(!arcadeMode && r>=.065 && r<.09 && p.y>=floor && dist>430 && dist<1050){
+    attack(p,"dashKick");
+    p.aiMove=0;
+   }
+   else if(r<.065&&p.y>=floor){
     p.vy=-770;
    }
   }
@@ -2961,7 +3120,7 @@ function bot(p,enemy,dt){
 
    p.aiMove=0;
 
-   if(r<.08&&p.grabCd<=0&&!enemy.grab&&difficulty>0){
+   if(r<.08&&p.grabCd<=0&&!enemy.grab&&!arcadeMode&&difficulty>0){
     tryGrab(p,enemy);
    }
    else if(enemy.attack&&
@@ -3038,6 +3197,8 @@ function physics(p, enemy, dt) {
 
   // --- ЗАХВАТ И БРОСОК В СТЕНУ ---
   p.grabCd = Math.max(0, (p.grabCd || 0) - dt);
+
+  if (p.dashTrail) p.dashTrail = p.dashTrail.filter(g => (g.life -= dt) > 0);
 
   // Прижат к стене: держится вертикально, потом приходит в себя
   if (p.wallSlam) {
@@ -3222,6 +3383,7 @@ function tryGrab(p, enemy) {
   if (Math.abs(enemy.x - p.x) > 185) return false;
 
   p.grab = { phase: "windup", t: .12, dir: Math.sign(enemy.x - p.x) || p.dir };
+  p.grabTarget = enemy;
   playSfx("grab", .7);
   return true;
 }
@@ -3229,10 +3391,10 @@ function tryGrab(p, enemy) {
 function updateGrabs(dt) {
   const [a, b] = fighters3;
 
-  for (const p of [a, b]) {
+  for (const p of (arcadeMode ? fighters3 : [a, b])) {
     if (!p.grab) continue;
 
-    const enemy = p === a ? b : a;
+    const enemy = (arcadeMode && p.grabTarget) ? p.grabTarget : (p === a ? b : a);
 
     if (p.grab.phase === "windup") {
       // Жертва вырывается: прыжок, удар или отход
@@ -3288,38 +3450,36 @@ function updateGrabs(dt) {
 }
 
 function separate(){
- const [a,b]=fighters3;
+ const list = arcadeMode ? fighters3 : fighters3.slice(0, 2);
 
- if (a.grab || b.grab || a.grabbedBy || b.grabbedBy || a.isBall || b.isBall || a.wallSlam || b.wallSlam || a.slide || b.slide || a.zeza || b.zeza) return;
+ for (let i = 0; i < list.length; i++) {
+  for (let j = i + 1; j < list.length; j++) {
+   const a = list[i], b = list[j];
 
-if (
-  a.y < floor - 160 ||
-  b.y < floor - 160
-) {
-  return;
-}
+   if (a.grab || b.grab || a.grabbedBy || b.grabbedBy || a.isBall || b.isBall || a.wallSlam || b.wallSlam || a.slide || b.slide || a.zeza || b.zeza) continue;
 
- const difference=b.x-a.x;
- const overlap=148-Math.abs(difference);
+   if (a.y < floor - 160 || b.y < floor - 160) continue;
 
- if(overlap>0){
-  // Прижатый к стене стоит на месте: всё место уступает другой боец
-  if(a.wallHug||b.wallHug){
-   const hugger=a.wallHug?a:b;
-   const free=a.wallHug?b:a;
-   const d2=free.x-hugger.x;
-   const o2=148-Math.abs(d2);
-   if(o2>0) free.x=clamp(free.x+(d2>=0?o2:-o2),40,W-40);
-   return;
+   const difference = b.x - a.x;
+   const overlap = 148 - Math.abs(difference);
+
+   if (overlap > 0) {
+    // Прижатый к стене стоит на месте: всё место уступает другой боец
+    if (a.wallHug || b.wallHug) {
+     const hugger = a.wallHug ? a : b;
+     const free = a.wallHug ? b : a;
+     const d2 = free.x - hugger.x;
+     const o2 = 148 - Math.abs(d2);
+     if (o2 > 0) free.x = clamp(free.x + (d2 >= 0 ? o2 : -o2), 40, W - 40);
+     continue;
+    }
+
+    const direction = difference >= 0 ? 1 : -1;
+
+    a.x = clamp(a.x - direction * overlap / 2, 95, W - 95);
+    b.x = clamp(b.x + direction * overlap / 2, 95, W - 95);
+   }
   }
-
-  const direction=difference>=0?1:-1;
-
-  a.x=clamp(
-   a.x-direction*overlap/2,95,W-95);
-
-  b.x=clamp(
-   b.x+direction*overlap/2,95,W-95);
  }
 }
 
@@ -3412,6 +3572,9 @@ function showWinnerScreen(customPhrase){
  const winner = fighters3[wi];
  if (!winner) return;
 
+ $("a3winPhoto").style.display = "";
+ $("a3winLayout").classList.remove("soloText");
+
  state = "result";
 
  const label = $("a3winLabel");
@@ -3419,8 +3582,8 @@ function showWinnerScreen(customPhrase){
   label.textContent = "ПОБЕДИЛ ИГРОК " + (wi + 1) + " — " + winner.f.name;
   label.style.color = winner.f.color;
  } else if (tournamentMode) {
-  label.textContent = "ПОБЕДИЛ СОПЕРНИК";
-  label.style.color = "#e2c69f";
+  label.textContent = (wi === 0) ? "ПОБЕДИЛ ТЫ" : "ПОБЕДИЛ СОПЕРНИК";
+  label.style.color = (wi === 0) ? "#ffd76a" : "#e2c69f";
  } else {
   label.textContent = "ПОБЕДИТЕЛЬ";
   label.style.color = "#e2c69f";
@@ -3590,6 +3753,323 @@ function updateEffects(dt){
  if(toastyTimer>0)toastyTimer-=dt;
 }
 
+
+/* ================= АРКАДА: КОРОЛЕВСКАЯ БИТВА ================= */
+
+function arcadeStart(){
+  mode = "cpu";
+  arcadeMode = true;
+  tournamentMode = false;
+  tournamentStep = 0;
+  tournamentPlayer = 0;
+  chosen = [];
+  scores = [0, 0];
+  round = 1;
+  state = "select";
+  $("title").textContent = "ВЫБЕРИ БОЙЦА ДЛЯ АРКАДЫ";
+  buildCards();
+  screen("select");
+}
+
+function startArcade(){
+  mode = "cpu";
+  selectedArena = ZOMBIE_ARENA;
+  playMusic(GAME_MUSIC.arenas[ZOMBIE_ARENA]);
+  paused = false;
+  state = "battle";
+  scores = [0, 0];
+  round = 1;
+  screen(null);
+  resetArcadeRound();
+}
+
+function resetArcadeRound(){
+  fighters3 = [make(chosen[0], W/2, 1)];
+  fighters3[0].fightStartedAt = performance.now();
+  keys.clear();
+  phase = "intro";
+  phaseTimer = 2.6;
+  particles = [];
+  effects = [];
+  messages = [];
+  shake = 0;
+  flash = 0;
+  hitStop = 0;
+  arcadeWave = 1;
+  arcadeSpawned = 0;
+  arcadeToSpawn = ARCADE_WAVES[0].count;
+  arcadeGap = ARCADE_WAVES[0].gap;
+  arcadeSpawnTimer = 1.2;
+  arcadePhase = "intro";
+  announce("ВОЛНА 1", 2);
+  playSfx("roundStart", .75);
+}
+
+function nextWave(){
+  arcadeWave++;
+  const w = ARCADE_WAVES[arcadeWave - 1];
+  arcadeSpawned = 0;
+  arcadeToSpawn = w.count;
+  arcadeGap = w.gap;
+  arcadeSpawnTimer = 1;
+  arcadePhase = "fight";
+  const p = fighters3[0];
+  if (p) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .4);
+  announce("ВОЛНА " + arcadeWave, 2);
+  playSfx("roundStart", .75);
+}
+
+function arcadeSpawn(){
+  const side = (arcadeSpawned % 2 === 0) ? -1 : 1;
+  const x = side === -1 ? 70 : W - 70;
+  const id = Math.floor(Math.random() * 7);
+  const e = make(id, x, side === -1 ? 1 : -1);
+  e.maxHp = Math.max(1, Math.round(e.maxHp * .2));
+  e.hp = e.maxHp;
+  e.arcadeEnemy = true;
+  fighters3.push(e);
+  arcadeSpawned++;
+  playSfx("jump", .45);
+}
+
+function arcadeUpdate(dt){
+  const player = fighters3[0];
+  if (!player) return;
+  const enemies = fighters3.slice(1);
+
+  if (arcadePhase === "intro") {
+    phaseTimer -= dt;
+    if (phaseTimer < .8 && banner !== "БОЙ!") announce("БОЙ!", .8);
+    if (phaseTimer <= 0) { phase = "fight"; arcadePhase = "fight"; }
+    return;
+  }
+
+  const alive = enemies.filter(e => e.hp > 0);
+  let nearest = null, best = 1e9;
+  for (const e of alive) {
+    const d = Math.abs(e.x - player.x);
+    if (d < best) { best = d; nearest = e; }
+  }
+
+  if (nearest) {
+    control(player, nearest, controls[0]);
+    physics(player, nearest, dt);
+  }
+
+  for (const e of alive) {
+    bot(e, player, dt);
+    resolveAttack(e, player, dt);
+    physics(e, player, dt);
+  }
+
+  resolveAttackArcade(player, dt, alive);
+
+  updateGrabs(dt);
+  separate();
+
+  // Трупы: помечаем и убираем через 2.6 сек
+  for (const e of enemies) {
+    if (e.hp <= 0) { e.isDead = true; e.arcDeadT = (e.arcDeadT || 0) + dt; }
+  }
+  for (let i = fighters3.length - 1; i >= 1; i--) {
+    if (fighters3[i].arcDeadT > 2.6) fighters3.splice(i, 1);
+  }
+
+  // Гибель игрока
+  if (player.hp <= 0 && arcadePhase === "fight") {
+    arcadePhase = "dead";
+    phaseTimer = 2.4;
+    player.isDead = true;
+    announce("ТЫ ПАЛ", 2);
+    playSfx("knockout", 1);
+    hitStop = Math.max(hitStop, .3);
+    shake = 24;
+    flash = .22;
+  }
+  if (arcadePhase === "dead") {
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) showArcadeResult(false);
+    return;
+  }
+
+  // Волна пройдена?
+  if (arcadePhase === "fight" && arcadeSpawned >= arcadeToSpawn && alive.length === 0) {
+    if (arcadeWave >= ARCADE_WAVES.length) {
+      showArcadeResult(true);
+      return;
+    }
+    arcadePhase = "cleared";
+    phaseTimer = 2.2;
+    announce("ВОЛНА " + arcadeWave + " ПРОЙДЕНА", 2);
+    playSfx("victory", .9);
+  }
+  if (arcadePhase === "cleared") {
+    phaseTimer -= dt;
+    if (phaseTimer <= 0) nextWave();
+    return;
+  }
+
+  // Спавн врагов
+  if (arcadePhase === "fight" && arcadeSpawned < arcadeToSpawn) {
+    arcadeSpawnTimer -= dt;
+    if (arcadeSpawnTimer <= 0) {
+      arcadeSpawnTimer = arcadeGap;
+      arcadeSpawn();
+    }
+  }
+}
+
+function resolveAttackArcade(p, dt, alive){
+  if (!p.attack) return;
+  if (alive.length === 0) {
+    const a = p.attack;
+    a.elapsed += dt;
+    if (a.elapsed >= a.duration) p.attack = null;
+    return;
+  }
+
+  let primary = null, best = 1e9;
+  for (const e of alive) {
+    const d = Math.abs(e.x - p.x);
+    if (d < best) { best = d; primary = e; }
+  }
+
+  resolveAttack(p, primary, dt);
+
+  const a = p.attack;
+  if (a && a.hit && a.connected && !a.arcMulti) {
+    a.arcMulti = true;
+    const reach = a.reach + (p.stats.reach || 0);
+    const airborne = p.y < floor - 20;
+    for (const e of alive) {
+      if (e === primary) continue;
+      const d = Math.abs(e.x - p.x);
+      const vertical = !airborne || (e.y >= floor - 20 && p.y > floor - 235);
+      if (d <= reach + 40 && vertical && (e.x - p.x) * p.dir >= 0) {
+        hit(e, p, (a.damage + p.stats.power * .31) * .8, a.force);
+      }
+    }
+  }
+}
+
+function drawArcadeBars(){
+  for (let i = 1; i < fighters3.length; i++) {
+    const e = fighters3[i];
+    if (!e || e.hp <= 0) continue;
+    const w = 110;
+    const x = e.x - w / 2;
+    const y = e.y - 340;
+    rect(x, y, w, 10, "#131627");
+    const r = Math.max(0, e.hp / e.maxHp);
+    rect(x + 1, y + 1, (w - 2) * r, 8,
+      r > .5 ? "#bbff68" : r > .25 ? "#ffe685" : "#ff8067");
+  }
+}
+
+function drawArcadeHud(){
+  const p = fighters3[0];
+  if (!p) return;
+
+  portrait(p.f, 24, 25);
+
+  const shape = [[135, 25], [715, 25], [698, 65], [135, 65]];
+  polygon(shape, "#401720", "#e0ae57");
+
+  ctx.save();
+  ctx.beginPath();
+  shape.forEach(([px, py], j) => {
+    if (j === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.closePath();
+  ctx.clip();
+
+  const ratio = p.hp / p.maxHp;
+  const g = ctx.createLinearGradient(0, 28, 0, 63);
+  g.addColorStop(0, ratio > .5 ? "#bbff68" : ratio > .25 ? "#ffe685" : "#ff8067");
+  g.addColorStop(1, ratio > .5 ? "#27972d" : ratio > .25 ? "#bd6713" : "#b91423");
+  ctx.fillStyle = g;
+  ctx.fillRect(139, 29, 572 * ratio, 32);
+  ctx.restore();
+
+  text(p.f.name, 140, 87, 29, "#ffffff", "left");
+  text(Math.ceil(p.hp) + " HP", 690, 87, 20, "#ffdfa0", "right");
+
+  const energyX = 140;
+  rect(energyX - 2, 108, 264, 20, "#8b754e");
+  rect(energyX, 110, 260, 16, "#131627");
+  const energyWidth = 260 * p.meter / 100;
+  rect(energyX, 110, energyWidth, 16,
+    p.meter >= 100 ? "#ffcf55" : p.f.color);
+  for (let j = 1; j < 10; j++) {
+    rect(energyX + j * 26, 110, 2, 16, "#141523");
+  }
+  text(p.meter >= 100 ? "ГОТОВ!" : p.f.ult, 414, 118, 17, "#ffcc6d", "left");
+
+  polygon([[730, 17], [870, 17], [857, 112], [743, 112]], "#0c101d", "#d3a349");
+  text("ВОЛНА " + arcadeWave, 800, 53, 30, "#ff8f5a");
+
+  const remaining = (arcadeToSpawn - arcadeSpawned) +
+    fighters3.slice(1).filter(e => e.hp > 0).length;
+  text("ВРАГОВ: " + remaining, 800, 94, 18, "#eee");
+
+  const best = Number(localStorage.getItem("arcadeBestWave") || 0);
+  text("РЕКОРД: ВОЛНА " + Math.max(best, arcadeWave), 800, 139, 16, "#ddd6cc");
+
+  text(arenaData[selectedArena].name, 35, 870, 17,
+    arenaData[selectedArena].accent, "left");
+
+  if (bannerTimer > 0) {
+    const longBanner = banner.length > 17;
+    const bannerSize = longBanner ? 34 : 62;
+    rect(0, 178, W, 82, "#070814aa");
+    ctx.save();
+    ctx.shadowColor = "#ff9d32";
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = "#bd873d99";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(170, 188, 1260, 62);
+    ctx.restore();
+    text(banner, 800, 219, bannerSize, "#ffd36a");
+  }
+}
+
+function showArcadeResult(win){
+  const p = fighters3[0];
+  if (!p) return;
+  state = "result";
+
+  // АРКАДА: без портрета — только текст
+  $("a3winPhoto").style.display = "none";
+  $("a3winLayout").classList.add("soloText");
+
+  const prev = Number(localStorage.getItem("arcadeBestWave") || 0);
+  const best = Math.max(prev, win ? ARCADE_WAVES.length : arcadeWave);
+  localStorage.setItem("arcadeBestWave", String(best));
+
+  $("a3winLabel").textContent =
+    win ? "ГОРОД ЗАЧИЩЕН" : "ВЫ ПОГИБЛИ НА ВОЛНЕ " + arcadeWave;
+  $("a3winLabel").style.color = win ? "#7dff9e" : "#ff6a5a";
+
+  $("a3winner").textContent = p.f.name;
+  $("a3score").textContent = win
+    ? "АРКАДА ПРОЙДЕНА — ВСЕ 5 ВОЛН"
+    : "РЕКОРД: ВОЛНА " + best;
+  $("a3phrase").textContent = win
+    ? "«Ты пережил все пять волн. Город твой.»"
+    : "«Следующий заход будет сильнее.»";
+  $("a3stats").innerHTML = statsLine(p);
+
+  const layout = $("a3winLayout");
+  layout.classList.remove("winAnim");
+  void layout.offsetWidth;
+  layout.classList.add("winAnim");
+
+  playMusic(GAME_MUSIC.menu);
+  if (win) playSfx("victory", .95);
+  screen("resultScreen");
+}
+
 function update(dt){
 
  if(paused)return;
@@ -3598,6 +4078,11 @@ function update(dt){
 
  if(hitStop>0){
   hitStop-=dt;
+  return;
+ }
+
+ if(arcadeMode){
+  arcadeUpdate(dt);
   return;
  }
 
@@ -3685,6 +4170,7 @@ function getFrame(p) {
         if (k === "crouchKick" && has3) return { sheet: s.s3, frame: 1 };
         if (k === "aerialPunch" && has3) return { sheet: s.s3, frame: prog < 0.3 ? 2 : prog < 0.75 ? 3 : 4 };
         if (k === "aerialKick" && has3) return { sheet: s.s3, frame: prog < 0.3 ? 5 : prog < 0.75 ? 6 : 7 };
+        if (k === "dashKick") return { sheet: s.s2, frame: 6 };
         if (k === "punch") return { sheet: prog < 0.45 ? s.s2 : s.s2, frame: prog < 0.45 ? 2 : 3 };
         if (k === "kick") return { sheet: prog < 0.45 ? s.s1 : s.s2, frame: prog < 0.45 ? 7 : 6 };
         if (k === "heavy") return { sheet: prog < 0.45 ? s.s2 : s.s2, frame: prog < 0.45 ? 2 : 4 };
@@ -3717,6 +4203,18 @@ function drawModel(p) {
 
     const height = 397;
     const width = height * cellWidth / cellHeight;
+
+    // След-призраки рывка (как у Джонни Кейджа)
+    if (p.dashTrail && p.dashTrail.length) {
+        for (const g of p.dashTrail) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, g.life / .3) * .45;
+            ctx.translate(g.x, g.y);
+            ctx.scale(p.dir, 1);
+            ctx.drawImage(img, sx, sy, cellWidth, cellHeight, -width/2, -height, width, height);
+            ctx.restore();
+        }
+    }
 
     ctx.save();
     const isIdle = !p.attack && !p.moving && !p.crouch && p.y >= floor && !p.block;
@@ -4186,6 +4684,8 @@ function drawHud(){
 
  rect(0,0,W,149,"#050813bb");
 
+ if(arcadeMode){drawArcadeHud();return;}
+
  fighters3.forEach((p,i)=>{
 
   const left=i===0;
@@ -4390,7 +4890,8 @@ function drawCombat(dt){
   drawModel(f);
   ctx.globalAlpha=1;
  });
-if (phase === "intro" && round === 1 && phaseTimer > 1.5) {
+ if(arcadeMode)drawArcadeBars();
+if (phase === "intro" && round === 1 && phaseTimer > 1.5 && fighters3.length >= 2) {
     const key = fighters3[0].id + "-" + fighters3[1].id;
     const dialogue = dialogues[key];
     if (dialogue) {
@@ -5003,7 +5504,7 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.10.1",1550,878,15,
+ text("ALPHA 0.5.9.17",1550,878,15,
   "#9b9094","right");
 }
 
@@ -5017,6 +5518,11 @@ const previousPick=pick;
 
 pick = function(id) {
   playSfx("select", 0.55);
+  if (arcadeMode) {
+    chosen = [id];
+    startArcade();
+    return;
+  }
   if (tournamentMode) {
     tournamentPlayer = id;
     tournamentStep = 0;
@@ -5111,6 +5617,7 @@ return {
   home,
   reselect,
   tournament,
+  arcadeStart,
   showArenaSelection,
   randomArena,
   backToFighters,
