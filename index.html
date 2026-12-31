@@ -5,7 +5,7 @@
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.22</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.23</title>
 <meta property="og:title" content="СВОИ ПРОТИВ СВОИХ">
 <meta property="og:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta property="og:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
@@ -1064,7 +1064,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.22",
+ text("ALPHA 0.5.9.23",
  800,151,17,"#e0d6bc");
 }
 
@@ -1233,7 +1233,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.22 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.23 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -2237,7 +2237,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.22";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.23";
 }
 
 function tournament() {
@@ -3726,6 +3726,11 @@ return;
   }
 
   if (scores[0] >= roundsToWin || scores[1] >= roundsToWin) {
+    if (net.on && net.role === "host") {
+      netMatchOver();
+      playSfx("victory", 0.9);
+      return;
+    }
     showWinnerScreen();
     playSfx("victory", 0.9);
     playMusic(GAME_MUSIC.menu);
@@ -4100,6 +4105,7 @@ function showArcadeResult(win){
 function update(dt){
 
  if(net.on&&net.role==="guest")return;
+ if(net.on&&net.inLobby)return;
 
  if(paused)return;
 
@@ -5542,7 +5548,7 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.22",1550,878,15,
+ text("ALPHA 0.5.9.23",1550,878,15,
   "#9b9094","right");
 }
 
@@ -5552,7 +5558,8 @@ const NET_PREFIX = "spsvsv-a3-";
 const net = {
   peer: null, conn: null, role: null, on: false, closing: false,
   hostChar: null, guestChar: null, sentKeys: new Set(),
-  sendT: 0, evq: [], snap: null, lastState: "menu"
+  sendT: 0, evq: [], snap: null, lastState: "menu",
+  inLobby: false, lb: { self: "", peer: "" }
 };
 
 function netMsg(m) {
@@ -5567,10 +5574,11 @@ function netStatus(t) {
 function netOpen() {
   netCleanup(false);
   $("a3lobby").style.display = "flex";
-  netStatus("Создай бой или введи код соперника");
+  netStatus("Подключение код-обменом: хост жмёт «Я ХОСТ», соперник — «Я СОПЕРНИК»");
   $("a3netCodeBox").style.display = "none";
   $("a3netRetry").style.display = "none";
-  $("a3manBox").style.display = "none";
+  $("a3rematchBox").style.display = "none";
+  $("a3manBox").style.display = "flex";
   $("a3netJoinBox").style.display = "flex";
 }
 function netCleanup(clearRole) {
@@ -5580,6 +5588,7 @@ function netCleanup(clearRole) {
   net.conn = null; net.peer = null; net.on = false;
   net.hostChar = null; net.guestChar = null;
   net.sentKeys.clear(); net.evq = []; net.snap = null;
+  net.inLobby = false; net.lb = { self: "", peer: "" };
   if (clearRole) net.role = null;
 }
 function netBack() {
@@ -5593,9 +5602,10 @@ function netBack() {
   net.conn = null; net.peer = null; net.role = null;
   net.hostChar = null; net.guestChar = null;
   net.sentKeys.clear(); net.evq = []; net.snap = null;
+  net.inLobby = false; net.lb = { self: "", peer: "" };
   netCloseLobby();
   if (was && (state === "battle" || state === "paused")) {
-    paused = false; keys.clear(); originalHome();
+    paused = false; keys.clear(); originalHomeRef();
   } else if (!was && state === "modes") {
     screen("modeScreen");
   }
@@ -5714,9 +5724,31 @@ function netHandle(d) {
   else if (d.t === "start") {
     chosen = [d.h, d.g];
     selectedArena = d.a;
+    net.inLobby = false;
+    net.lb = { self: "", peer: "" };
+    netCloseLobby();
     start();
   } else if (d.t === "snap") { net.snap = d; }
   else if (d.t === "bye") { netDropped(); }
+  else if (d.t === "over") {
+    net.inLobby = true;
+    netLobbyOpen({ sc: d.sc });
+    playSfx("victory", 0.9);
+  }
+  else if (d.t === "lb") {
+    if (net.role === "host") {
+      net.lb.peer = d.s;
+      netBroadcastLb();
+      netCheckBye();
+    }
+  }
+  else if (d.t === "lbs") {
+    if (net.role === "guest") {
+      net.lb.peer = d.h;
+      netCheckBye();
+    }
+  }
+  else if (d.t === "bye2") { netFinishBye(); }
 }
 const NET_F = ["x", "y", "vx", "vy", "dir", "hp", "meter", "stun",
   "softStun", "block", "crouch", "moving", "walkPhase", "hitFlash",
@@ -5819,14 +5851,93 @@ function netDropped() {
   net.conn = null; net.peer = null;
   net.hostChar = null; net.guestChar = null;
   net.sentKeys.clear(); net.evq = []; net.snap = null;
+  net.inLobby = false; net.lb = { self: "", peer: "" };
   if (was && inFight) {
-    paused = false; keys.clear(); originalHome();
+    paused = false; keys.clear(); originalHomeRef();
     netOpen();
     netStatus("СОПЕРНИК ОТКЛЮЧИЛСЯ. Создай новый бой");
   } else if (was) {
     netOpen();
     netStatus("Соединение потеряно");
   }
+}
+/* ====== Лобби после матча: реванш без переподключения ====== */
+function netMatchOver() {
+  net.inLobby = true;
+  netLobbyOpen({ sc: [scores[0], scores[1]] });
+}
+function netLobbyOpen(info) {
+  net.lb = { self: "", peer: "" };
+  $("a3lobby").style.display = "flex";
+  $("a3manBox").style.display = "none";
+  $("a3netJoinBox").style.display = "none";
+  $("a3netRetry").style.display = "none";
+  $("a3netCodeBox").style.display = "none";
+  $("a3rematchBox").style.display = "flex";
+  $("a3remTitle").textContent = info && info.sc
+    ? "МАТЧ ОКОНЧЕН — СЧЁТ " + info.sc[0] + " : " + info.sc[1]
+    : "МАТЧ ОКОНЧЕН";
+  netLobbyUI();
+  netStatus("Продолжай или прощайся — соединение живо");
+  playMusic(GAME_MUSIC.menu);
+}
+function netBroadcastLb() {
+  if (net.role === "host")
+    netMsg({ t: "lbs", h: net.lb.self, g: net.lb.peer });
+  netLobbyUI();
+}
+function netLobbyUI() {
+  const cls = v => v ? "a3button lb-" + v : "a3button";
+  $("a3btnReady").className = cls(net.lb.self === "ready" ? "ready" : "");
+  $("a3btnPause").className = cls(net.lb.self === "pause" ? "pause" : "");
+  $("a3btnBye").className = cls(net.lb.self === "bye" ? "bye" : "");
+  const m = {
+    ready: ["СОПЕРНИК: ГОТОВ ✓", "#7dffa0"],
+    pause: ["СОПЕРНИК: НУЖНА ПАУЗА", "#ffd36a"],
+    bye: ["СОПЕРНИК: ЗАВЕРШАЕТ ИГРУ", "#ff9a9a"],
+    "": ["СОПЕРНИК: думает...", "#8fa3c8"]
+  };
+  const cur = m[net.lb.peer] || m[""];
+  $("a3remPeer").textContent = cur[0];
+  $("a3remPeer").style.color = cur[1];
+  const go = $("a3btnGo");
+  if (net.role === "host")
+    go.style.display = (net.lb.self === "ready" && net.lb.peer === "ready")
+      ? "block" : "none";
+}
+function netLbAct(kind) {
+  net.lb.self = net.lb.self === kind ? "" : kind;
+  if (net.role === "guest") netMsg({ t: "lb", s: net.lb.self });
+  netBroadcastLb();
+  netCheckBye();
+}
+function netReady() { netLbAct("ready"); }
+function netPauseBtn() { netLbAct("pause"); }
+function netBye() { netLbAct("bye"); }
+function netCheckBye() {
+  if (net.lb.self === "bye" && net.lb.peer === "bye") netFinishBye();
+}
+function netFinishBye() {
+  if (!net.on) return;
+  netMsg({ t: "bye2" });
+  net.on = false; net.inLobby = false;
+  manCleanup();
+  if (net.conn) { try { net.conn.close(); } catch (e) {} }
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  net.conn = null; net.peer = null; net.role = null;
+  net.hostChar = null; net.guestChar = null;
+  net.sentKeys.clear(); net.evq = []; net.snap = null;
+  netCloseLobby();
+  if (state === "battle" || state === "paused") {
+    paused = false; keys.clear(); originalHomeRef();
+  } else screen("modeScreen");
+}
+function netGo() {
+  if (net.role !== "host") return;
+  net.inLobby = false;
+  net.lb = { self: "", peer: "" };
+  netCloseLobby();
+  start();
 }
 /* ============ Резервный режим: обмен кодами без сервера ============ */
 const netMan = { pc: null, ch: null };
@@ -6117,7 +6228,7 @@ pick = function(id) {
 window.addEventListener("keydown",e=>{
 
  if(e.code==="Escape"&&
- (state==="battle"||state==="paused")){
+ (state==="battle"||state==="paused")&&!net.inLobby){
 
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -6135,7 +6246,7 @@ window.addEventListener("keydown",e=>{
 },true);
 
 window.addEventListener("blur",()=>{
- if(state==="battle")pause();
+ if(state==="battle"&&!net.inLobby)pause();
 });
 
 const oldLoop=loop;
@@ -6193,7 +6304,11 @@ return {
   manAct,
   manAccept,
   manCopy,
-  manBack
+  manBack,
+  netReady,
+  netPauseBtn,
+  netBye,
+  netGo
 };
 
 })();
@@ -6210,19 +6325,15 @@ return {
 #a3manBox textarea{background:#0a1220;color:#8fd0ff;border:1px solid #3a4a66;border-radius:8px;padding:8px;font-size:11px;width:100%;max-width:420px;box-sizing:border-box;resize:none;font-family:monospace;line-height:1.3}
 #a3manOutBox{display:none;flex-direction:column;gap:6px}
 #a3manOutLabel{color:#ffd36a;font-size:13px}
+.lb-ready{background:#14361f !important;border-color:#4dff88 !important;color:#7dffa0 !important}
+.lb-pause{background:#3d2f0a !important;border-color:#ffd36a !important;color:#ffe6a0 !important}
+.lb-bye{background:#3d1010 !important;border-color:#ff6a6a !important;color:#ff9a9a !important}
 </style>
 <div id="a3lobby">
  <div id="a3lobbyBox">
   <div class="a3title" style="margin:0">ОНЛАЙН БОЙ</div>
-  <div id="a3netStatus">Создай бой или введи код соперника</div>
+  <div id="a3netStatus">Подключение код-обменом: хост жмёт «Я ХОСТ», соперник — «Я СОПЕРНИК»</div>
   <div id="a3netCodeBox"></div>
-  <div id="a3netJoinBox">
-   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
-   <button class="a3button" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
-   <button class="a3button" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
-   <button class="a3button" id="a3netRetry" style="display:none" onclick="A3.netRetry()">ПОВТОРИТЬ</button>
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manOpen()">СОЕДИНИТЬСЯ ЧЕРЕЗ КОД-ОБМЕН</button>
-  </div>
   <div id="a3manBox">
    <div style="display:flex;gap:8px;justify-content:center">
     <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manHost()">Я ХОСТ</button>
@@ -6237,7 +6348,22 @@ return {
    </div>
    <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manBack()">НАЗАД К КОДАМ</button>
   </div>
+  <button class="a3button" id="a3netRetry" style="display:none" onclick="A3.netRetry()">ПОВТОРИТЬ</button>
+  <div style="color:#5a6a86;font-size:11px;letter-spacing:1px">— или через сервер знакомства —</div>
+  <div id="a3netJoinBox">
+   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
+   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
+   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
+  </div>
   <button class="a3button" onclick="A3.netBack()">НАЗАД</button>
+  <div id="a3rematchBox" style="display:none;flex-direction:column;gap:10px">
+   <div id="a3remTitle" style="color:#ffd36a;font-size:16px;font-weight:bold"></div>
+   <div id="a3remPeer" style="color:#8fa3c8;font-size:13px;min-height:16px"></div>
+   <button class="a3button" id="a3btnReady" onclick="A3.netReady()">ГОТОВ</button>
+   <button class="a3button" id="a3btnPause" onclick="A3.netPauseBtn()">НУЖНА ПАУЗА</button>
+   <button class="a3button" id="a3btnBye" onclick="A3.netBye()">СПАСИБО, Я ВСЕ</button>
+   <button class="a3button" id="a3btnGo" style="display:none;border-color:#7dffa0" onclick="A3.netGo()">В БОЙ</button>
+  </div>
  </div>
 </div>
 </body>
