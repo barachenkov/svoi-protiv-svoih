@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.20</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.21</title>
 
 <style>
 *{
@@ -1053,7 +1054,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.20",
+ text("ALPHA 0.5.9.21",
  800,151,17,"#e0d6bc");
 }
 
@@ -1222,7 +1223,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.20 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.21 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -1527,6 +1528,9 @@ requestAnimationFrame(loop);
 <button class="a3button" onclick="A3.arcadeStart()">
  🧟 АРКАДА
 </button>
+<button class="a3button" onclick="A3.netOpen()">
+ 🌐 ОНЛАЙН БОЙ
+</button>
  <button id="a3difficulty" class="a3button"
  onclick="A3.changeDifficulty()">
  СЛОЖНОСТЬ: НОРМАЛЬНАЯ
@@ -1786,33 +1790,33 @@ const dialogues = {
   "2-1": ["Ты в воскресенье заступаешь", "Да похуй"],
   "2-4": ["У меня принтер не печатает", "А ты его включал?"],
   "4-2": ["Отвезешь в комендатуру?", "Тут такая ситуация, в общем слушай…"],
-  "4-3": ["Правда, что ты говядину не ешь?", "Я русский, отъебись"],
+  "4-3": ["Правда, ч то ты говядину не ешь?", "Я русский, отъебись"],
   "3-4": ["У меня принтер не печатает", "Вобще поебать"],
   "3-5": ["Ты не видел банку с зеленой краской?", "Машину хочешь перекрасить?"],
   "5-3": ["Когда фотографии будут готовы?", "Зеленая краска закончилась"],
   "5-6": ["Давай поменяемся обратно", "Спасибо, не надо"],
   "6-5": ["Ты не видел банку с зеленой краской?", "Да вы заебали"]
 ,
-  "1-3": ["По чем машину брал?", "Первую или вторую?"],
-  "3-1": ["Почему ты Сергей, а не Дзамболат ?", "А ты почему не Сослан?"],
-  "1-4": ["Отвезти тебя в комендатуру?", "Проебаться хочешь?"],
-  "4-1": ["Ты умеешь лезгинку танцевать?", "Нет, только брейкданс"],
-  "1-5": ["Ты где до этого служил?", "Госпоже"],
+  "1-3": ["Лавр, фотки с полигона есть?", "Пленку в эфире пересветил"],
+  "3-1": ["Клепа, ты опять дежуришь?", "Вечно я дежурю"],
+  "1-4": ["Черный, подпись где?", "Завтра подпишу, обещаю"],
+  "4-1": ["Ты с нарядом расплатился?", "Мне самому не хватило"],
+  "1-5": ["Волк, а в какой части служил?", "В такой, что лучше не спрашивать"],
   "5-1": ["Ты чей вообще, Клепа?", "Свой, свой"],
-  "1-6": ["Дашь газель погонять?", "Могу другое дать погонять"],
-  "6-1": ["Когда огнетушитель вернешь?", "С ЗП обещаю"],
-  "2-3": ["Заступишь сегодня в наряд?", "Дак я же и так дежурю"],
-  "3-2": ["Есть образец рапорта на отпуск?", "Закончились"],
-  "2-5": ["Тебя Клепа искал?", "Че за Клепа?"],
-  "5-2": ["Выдай бумагу", "Бумаги нет, карандаши подойдут?"],
-  "2-6": ["Журнал ты заполнял?", "Не, я желудок заполнял"],
-  "6-2": ["Правда, что ты в Германии родился?", "Nun, wie soll ich es dir sagen"],
-  "3-6": ["Давай нарядами поменяться?", "Мне твой не налезет"],
-  "6-3": ["Мне цветной календарь нужен?", "Ты че расист?"],
-  "4-5": ["Это пиздюк, Максимка", "Старый прикол"],
-  "5-4": ["Привет Волк", "Привет, Волк"],
-  "4-6": ["Отвезешь в комендатуру?", "В Севастопольскую?"],
-  "6-4": ["Давай дружить?", "Я Волк одиночка"]
+  "1-6": ["Зезя, ты списан или как?", "Я с охраны списался"],
+  "6-1": ["Клепа, а вилку отдать?", "Считай с меня крючок"],
+  "2-3": ["Лавр, где мой планшет?", "В каптерке лежит с прошлой недели"],
+  "3-2": ["Цемес, а в первый взвод?", "Там уже разобрали"],
+  "2-5": ["Волк, доклад о прибытии был?", "Был, но тише некуда"],
+  "5-2": ["Цемес, а меня запишут?", "Запишу, как всегда"],
+  "2-6": ["Зезя, журнал кто заполнял?", "Не я, точно не я"],
+  "6-2": ["А ты чем вообще занят?", "Начальству мешаю"],
+  "3-6": ["Зезя, проявил пленку?", "Проявил, теперь не видно"],
+  "6-3": ["Лавр, а улыбка в кадре нужна?", "В армии — по уставу"],
+  "4-5": ["Волк, тачку видел?", "Видел, но без колес"],
+  "5-4": ["Черный, а ключи от гаража?", "Забрал старший"],
+  "4-6": ["Зезя, покормил Шеву?", "Покормил, теперь он мой"],
+  "6-4": ["Черный, у тебя спички есть?", "Есть, но в каптерке"]
 };
 const loadedArenaImages = [];
 
@@ -2223,7 +2227,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.20";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.21";
 }
 
 function tournament() {
@@ -2385,6 +2389,10 @@ function start() {
   // Музыка выбранной арены запускается
   // и в обычном бою, и в турнире.
   playMusic(GAME_MUSIC.arenas[selectedArena]);
+
+  if (net.on && net.role === "host") {
+    netMsg({ t: "start", h: chosen[0], g: chosen[1], a: selectedArena });
+  }
 
   paused = false;
   state = "battle";
@@ -4081,7 +4089,17 @@ function showArcadeResult(win){
 
 function update(dt){
 
+ if(net.on&&net.role==="guest")return;
+
  if(paused)return;
+
+ if(net.on&&net.role==="host"){
+  net.sendT-=dt;
+  if(net.sendT<=0){
+   net.sendT=1/30;
+   netMsg(netBuildSnap());
+  }
+ }
 
  updateEffects(dt);
 
@@ -4852,6 +4870,7 @@ function drawHud(){
 }
 
 function drawCombat(dt){
+  if(net.on&&net.role==="guest")netGuestTick();
   if (fighters3.length >= 2) {
     const fightersCenter =
       (fighters3[0].x + fighters3[1].x) / 2;
@@ -5513,9 +5532,334 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.20",1550,878,15,
+ text("ALPHA 0.5.9.21",1550,878,15,
   "#9b9094","right");
 }
+
+
+/* ================= ОНЛАЙН: P2P через PeerJS ================= */
+const NET_PREFIX = "spsvsv-a3-";
+const net = {
+  peer: null, conn: null, role: null, on: false, closing: false,
+  hostChar: null, guestChar: null, sentKeys: new Set(),
+  sendT: 0, evq: [], snap: null, lastState: "menu"
+};
+
+function netMsg(m) {
+  if (net.conn && net.conn.open) {
+    try { net.conn.send(m); } catch (e) {}
+  }
+}
+function netStatus(t) {
+  const el = $("a3netStatus");
+  if (el) el.textContent = t;
+}
+function netOpen() {
+  netCleanup(false);
+  $("a3lobby").style.display = "flex";
+  netStatus("Создай бой или введи код соперника");
+  $("a3netCodeBox").style.display = "none";
+  $("a3netJoinBox").style.display = "flex";
+}
+function netCleanup(clearRole) {
+  if (net.conn) { try { net.conn.close(); } catch (e) {} }
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  net.conn = null; net.peer = null; net.on = false;
+  net.hostChar = null; net.guestChar = null;
+  net.sentKeys.clear(); net.evq = []; net.snap = null;
+  if (clearRole) net.role = null;
+}
+function netBack() {
+  const was = net.on;
+  if (was) netMsg({ t: "bye" });
+  net.on = false; net.closing = true;
+  if (net.conn) { try { net.conn.close(); } catch (e) {} }
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  net.closing = false;
+  net.conn = null; net.peer = null; net.role = null;
+  net.hostChar = null; net.guestChar = null;
+  net.sentKeys.clear(); net.evq = []; net.snap = null;
+  netCloseLobby();
+  if (was && (state === "battle" || state === "paused")) {
+    paused = false; keys.clear(); originalHome();
+  } else if (!was && state === "modes") {
+    screen("modeScreen");
+  }
+}
+function netCode4() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
+  return s;
+}
+function netCreate() {
+  netCleanup(true);
+  $("a3netJoinBox").style.display = "none";
+  netStatus("Создаю комнату...");
+  if (typeof Peer === "undefined") {
+    netStatus("PeerJS не загрузился — проверь интернет");
+    return;
+  }
+  const code = netCode4();
+  const peer = new Peer(NET_PREFIX + code, { debug: 0 });
+  net.peer = peer;
+  peer.on("open", () => {
+    net.code = code;
+    $("a3netCodeBox").textContent = "КОД КОМНАТЫ: " + code;
+    $("a3netCodeBox").style.display = "block";
+    netStatus("Отправь код сопернику и жди");
+  });
+  peer.on("error", e => {
+    if (e && e.type === "unavailable-id" && !net.conn) {
+      try { peer.destroy(); } catch (err) {}
+      netCreate();
+      return;
+    }
+    netStatus("Ошибка: " + (e && e.type ? e.type : "сеть"));
+  });
+  peer.on("connection", c => {
+    if (net.conn) { try { c.close(); } catch (e) {} return; }
+    net.conn = c;
+    netBindConn();
+  });
+}
+function netJoin() {
+  const v = ($("a3netCodeIn").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (v.length !== 4) { netStatus("Введи код из 4 символов"); return; }
+  netCleanup(true);
+  if (typeof Peer === "undefined") {
+    netStatus("PeerJS не загрузился — проверь интернет");
+    return;
+  }
+  $("a3netJoinBox").style.display = "none";
+  netStatus("Подключаюсь к " + v + "...");
+  const peer = new Peer({ debug: 0 });
+  net.peer = peer;
+  peer.on("open", () => {
+    netStatus("Ищу комнату " + v + "...");
+    net.conn = peer.connect(NET_PREFIX + v, { reliable: true });
+    netBindConn();
+  });
+  peer.on("error", e => {
+    netStatus("Ошибка: " + (e && e.type ? e.type : "сеть"));
+  });
+}
+function netBindConn() {
+  const c = net.conn;
+  c.on("open", () => {
+    net.on = true;
+    netCloseLobby();
+    netStartSelect();
+  });
+  c.on("data", d => netHandle(d));
+  c.on("close", () => netDropped());
+  c.on("error", () => netDropped());
+}
+function netCloseLobby() { $("a3lobby").style.display = "none"; }
+function netStartSelect() {
+  arcadeMode = false;
+  tournamentMode = false;
+  mode = "online";
+  chosen = [];
+  scores = [0, 0];
+  round = 1;
+  state = "select";
+  $("title").textContent = "ВЫБЕРИ БОЙЦА";
+  buildCards();
+  screen("select");
+}
+function netPick(id) {
+  if (net.role === "host") {
+    net.hostChar = id;
+    chosen = net.guestChar != null ? [id, net.guestChar] : [id];
+    if (net.guestChar != null) showArenaSelection();
+    else $("title").textContent = "ЖДЁМ ВЫБОР СОПЕРНИКА...";
+  } else {
+    chosen = [id];
+    netMsg({ t: "char", idx: id });
+    $("title").textContent = "ЖДЁМ ХОСТА...";
+  }
+}
+function netHandle(d) {
+  if (!d || typeof d !== "object") return;
+  if (d.t === "char") {
+    net.guestChar = d.idx;
+    if (net.hostChar != null && state === "select") {
+      chosen = [net.hostChar, d.idx];
+      showArenaSelection();
+    }
+  } else if (d.t === "kd") { keys.add(d.c); pressed.add(d.c); }
+  else if (d.t === "ku") { keys.delete(d.c); }
+  else if (d.t === "start") {
+    chosen = [d.h, d.g];
+    selectedArena = d.a;
+    start();
+  } else if (d.t === "snap") { net.snap = d; }
+  else if (d.t === "bye") { netDropped(); }
+}
+const NET_F = ["x", "y", "vx", "vy", "dir", "hp", "meter", "stun",
+  "softStun", "block", "crouch", "moving", "walkPhase", "hitFlash",
+  "combo", "comboTime", "landed", "spin", "spinSpeed", "grabCd",
+  "totalDamage", "hits", "maxCombo", "superUses", "fightDuration",
+  "isDead", "isWinner"];
+function netEnc(p, idx) {
+  if (!p) return null;
+  const d = {};
+  for (const k of NET_F) d[k] = p[k];
+  if (p.attack) {
+    const A = p.attack;
+    d.atk = { k: A.kind, e: A.elapsed || 0, d: A.duration || 0,
+      a: A.active || 0, r: A.reach || 0, dmg: A.damage || 0,
+      f: A.force || 0, h: A.hit !== false, c: A.connected !== false };
+  }
+  if (p.grab) d.gr = 1;
+  if (p.grabbedBy) d.gb = 1;
+  if (p.isBall) d.ib = 1;
+  if (p.wallSlam) d.ws = [p.wallSlam.t, p.wallSlam.wall, p.wallSlam.pinX, p.wallSlam.pinY];
+  return d;
+}
+function netSyncFighter(p, d, other) {
+  if (!p || !d) return;
+  for (const k of NET_F) if (k in d) p[k] = d[k];
+  if (d.atk) {
+    const A = d.atk;
+    if (!p.attack || p.attack.kind !== A.k) {
+      p.attack = { kind: A.k, duration: A.d, active: A.a, reach: A.r,
+        damage: A.dmg, force: A.f, elapsed: A.e,
+        hit: A.h !== false, connected: A.c !== false };
+    } else {
+      p.attack.elapsed = A.e;
+      p.attack.hit = A.h !== false;
+      p.attack.connected = A.c !== false;
+    }
+  } else p.attack = null;
+  p.grabbedBy = d.gb ? other : null;
+  p.grab = d.gr ? other : null;
+  p.isBall = !!d.ib;
+  p.wallSlam = d.ws ? { t: d.ws[0], wall: d.ws[1], pinX: d.ws[2], pinY: d.ws[3] } : null;
+}
+function netBuildSnap() {
+  const a = fighters3[0], b = fighters3[1];
+  const ev = net.evq;
+  net.evq = [];
+  return {
+    t: "snap",
+    f: [netEnc(a, 0), netEnc(b, 1)],
+    tm: timer, sc: scores, rd: round,
+    ph: phase, phT: phaseTimer,
+    bn: banner || "", bnT: bannerTimer || 0,
+    st: state,
+    win: (a && b) ? (a.isWinner ? 0 : 1) : 0,
+    ev: ev
+  };
+}
+function netGuestTick() {
+  const s = net.snap;
+  if (!s) return;
+  if (fighters3.length >= 2) {
+    netSyncFighter(fighters3[0], s.f[0], fighters3[1]);
+    netSyncFighter(fighters3[1], s.f[1], fighters3[0]);
+  }
+  timer = s.tm;
+  scores = s.sc;
+  round = s.rd;
+  phase = s.ph;
+  phaseTimer = s.phT;
+  banner = s.bn;
+  bannerTimer = s.bnT;
+  if (s.st !== net.lastState) {
+    if (s.st === "result") {
+      if (state !== "result") showWinnerScreen();
+    } else if (s.st === "paused") {
+      if (state !== "paused") {
+        paused = true; state = "paused";
+        screen("pauseScreen");
+      }
+    } else if (s.st === "battle") {
+      if (state === "paused") {
+        paused = false; state = "battle";
+        screen(null);
+      }
+    } else {
+      if (state === "battle" || state === "paused" || state === "result") home();
+    }
+    net.lastState = s.st;
+  }
+  for (const n of s.ev || []) playSfx(n, .7);
+}
+function netDropped() {
+  if (net.closing) return;
+  const was = net.on;
+  const inFight = state === "battle" || state === "paused" || state === "result";
+  net.on = false; net.role = null;
+  if (net.conn) { try { net.conn.close(); } catch (e) {} }
+  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
+  net.conn = null; net.peer = null;
+  net.hostChar = null; net.guestChar = null;
+  net.sentKeys.clear(); net.evq = []; net.snap = null;
+  if (was && inFight) {
+    paused = false; keys.clear(); originalHome();
+    netOpen();
+    netStatus("СОПЕРНИК ОТКЛЮЧИЛСЯ. Создай новый бой");
+  } else if (was) {
+    netOpen();
+    netStatus("Соединение потеряно");
+  }
+}
+/* хук на звук: хост собирает события для гостя */
+const netOriginalPlaySfx = playSfx;
+playSfx = function(name, volume) {
+  if (net.on && net.role === "host") net.evq.push(name);
+  return netOriginalPlaySfx(name, volume);
+};
+/* хук на ввод: гость пересылает свои нажатия хосту */
+const netKeysAdd = keys.add.bind(keys);
+const netKeysDel = keys.delete.bind(keys);
+const netPressAdd = pressed.add.bind(pressed);
+function netSendKey(code, down) {
+  let mapped = null;
+  const t1 = controls[1];
+  for (const k in t1) if (t1[k] === code) { mapped = code; break; }
+  if (!mapped) {
+    const map = {
+      KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp",
+      KeyS: "ArrowDown", KeyF: "Numpad1", KeyG: "Numpad2",
+      KeyH: "Numpad3", KeyR: "Numpad4", KeyT: "Numpad5"
+    };
+    mapped = map[code] || null;
+  }
+  if (!mapped) return;
+  if (down) {
+    if (!net.sentKeys.has(mapped)) {
+      net.sentKeys.add(mapped);
+      netMsg({ t: "kd", c: mapped });
+    }
+  } else if (net.sentKeys.has(mapped)) {
+    net.sentKeys.delete(mapped);
+    netMsg({ t: "ku", c: mapped });
+  }
+}
+keys.add = code => {
+  netKeysAdd(code);
+  if (net.on && net.role === "guest") netSendKey(code, true);
+};
+keys.delete = code => {
+  netKeysDel(code);
+  if (net.on && net.role === "guest") netSendKey(code, false);
+};
+pressed.add = code => {
+  netPressAdd(code);
+  if (net.on && net.role === "guest") {
+    netKeysAdd(code);  /* дедуплицируется в netSendKey */
+    netSendKey(code, true);
+  }
+};
+/* выход из боя через меню разрывает соединение */
+const originalHomeRef = home;
+home = function() {
+  if (net.on) netBack();
+  return originalHomeRef();
+};
 
 menu=home;
 startSelection=modes;
@@ -5527,6 +5871,7 @@ const previousPick=pick;
 
 pick = function(id) {
   playSfx("select", 0.55);
+  if (net.on) { netPick(id); return; }
   if (arcadeMode) {
     chosen = [id];
     startArcade();
@@ -5631,10 +5976,36 @@ return {
   randomArena,
   backToFighters,
   changeDifficulty,
-  changeRounds
+  changeRounds,
+  netOpen,
+  netCreate,
+  netJoin,
+  netBack
 };
 
 })();
 </script>
+
+<style>
+#a3lobby{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#04060cd9}
+#a3lobbyBox{background:#101a2c;border:2px solid #ffd36a;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:12px;min-width:280px;max-width:92vw;text-align:center}
+#a3netStatus{color:#eee;font-size:15px;min-height:20px}
+#a3netCodeBox{color:#ffd36a;font-size:24px;font-weight:bold;letter-spacing:4px;display:none}
+#a3netJoinBox{display:flex;flex-direction:column;gap:10px}
+#a3netCodeIn{background:#0a1220;color:#ffd36a;border:1px solid #3a4a66;border-radius:8px;padding:10px;font-size:20px;text-align:center;letter-spacing:6px;text-transform:uppercase;width:170px;margin:0 auto}
+</style>
+<div id="a3lobby">
+ <div id="a3lobbyBox">
+  <div class="a3title" style="margin:0">ОНЛАЙН БОЙ</div>
+  <div id="a3netStatus">Создай бой или введи код соперника</div>
+  <div id="a3netCodeBox"></div>
+  <div id="a3netJoinBox">
+   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
+   <button class="a3button" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
+   <button class="a3button" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
+  </div>
+  <button class="a3button" onclick="A3.netBack()">НАЗАД</button>
+ </div>
+</div>
 </body>
 </html>
