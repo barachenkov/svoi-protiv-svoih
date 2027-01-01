@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.25</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.26</title>
 <meta property="og:title" content="СВОИ ПРОТИВ СВОИХ">
 <meta property="og:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta property="og:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
@@ -1799,33 +1799,33 @@ const dialogues = {
   "2-1": ["Ты в воскресенье заступаешь", "Да похуй"],
   "2-4": ["У меня принтер не печатает", "А ты его включал?"],
   "4-2": ["Отвезешь в комендатуру?", "Тут такая ситуация, в общем слушай…"],
-  "4-3": ["Правда, что ты говядину не ешь?", "Я русский, отъебись"],
+  "4-3": ["Правда, ч то ты говядину не ешь?", "Я русский, отъебись"],
   "3-4": ["У меня принтер не печатает", "Вобще поебать"],
   "3-5": ["Ты не видел банку с зеленой краской?", "Машину хочешь перекрасить?"],
   "5-3": ["Когда фотографии будут готовы?", "Зеленая краска закончилась"],
   "5-6": ["Давай поменяемся обратно", "Спасибо, не надо"],
   "6-5": ["Ты не видел банку с зеленой краской?", "Да вы заебали"]
 ,
-  "1-3": ["По чем машину брал?", "Первую или вторую?"],
-  "3-1": ["Почему ты Сергей, а не Дзамболат ?", "А ты почему не Сослан?"],
-  "1-4": ["Отвезти тебя в комендатуру?", "Проебаться хочешь?"],
-  "4-1": ["Ты умеешь лезгинку танцевать?", "Нет, только брейкданс"],
-  "1-5": ["Ты где до этого служил?", "Госпоже"],
+  "1-3": ["Лавр, фотки с полигона есть?", "Пленку в эфире пересветил"],
+  "3-1": ["Клепа, ты опять дежуришь?", "Вечно я дежурю"],
+  "1-4": ["Черный, подпись где?", "Завтра подпишу, обещаю"],
+  "4-1": ["Ты с нарядом расплатился?", "Мне самому не хватило"],
+  "1-5": ["Волк, а в какой части служил?", "В такой, что лучше не спрашивать"],
   "5-1": ["Ты чей вообще, Клепа?", "Свой, свой"],
-  "1-6": ["Дашь газель погонять?", "Могу другое дать погонять"],
-  "6-1": ["Когда огнетушитель вернешь?", "С ЗП обещаю"],
-  "2-3": ["Заступишь сегодня в наряд?", "Дак я же и так дежурю"],
-  "3-2": ["Есть образец рапорта на отпуск?", "Закончились"],
-  "2-5": ["Тебя Клепа искал?", "Че за Клепа?"],
-  "5-2": ["Выдай бумагу", "Бумаги нет, карандаши подойдут?"],
-  "2-6": ["Журнал ты заполнял?", "Не, я желудок заполнял"],
-  "6-2": ["Правда, что ты в Германии родился?", "Nun, wie soll ich es dir sagen"],
-  "3-6": ["Давай нарядами поменяться?", "Мне твой не налезет"],
-  "6-3": ["Мне цветной календарь нужен?", "Ты че расист?"],
-  "4-5": ["Это пиздюк, Максимка", "Старый прикол"],
-  "5-4": ["Привет Волк", "Привет, Волк"],
-  "4-6": ["Отвезешь в комендатуру?", "В Севастопольскую?"],
-  "6-4": ["Давай дружить?", "Я Волк одиночка"]
+  "1-6": ["Зезя, ты списан или как?", "Я с охраны списался"],
+  "6-1": ["Клепа, а вилку отдать?", "Считай с меня крючок"],
+  "2-3": ["Лавр, где мой планшет?", "В каптерке лежит с прошлой недели"],
+  "3-2": ["Цемес, а в первый взвод?", "Там уже разобрали"],
+  "2-5": ["Волк, доклад о прибытии был?", "Был, но тише некуда"],
+  "5-2": ["Цемес, а меня запишут?", "Запишу, как всегда"],
+  "2-6": ["Зезя, журнал кто заполнял?", "Не я, точно не я"],
+  "6-2": ["А ты чем вообще занят?", "Начальству мешаю"],
+  "3-6": ["Зезя, проявил пленку?", "Проявил, теперь не видно"],
+  "6-3": ["Лавр, а улыбка в кадре нужна?", "В армии — по уставу"],
+  "4-5": ["Волк, тачку видел?", "Видел, но без колес"],
+  "5-4": ["Черный, а ключи от гаража?", "Забрал старший"],
+  "4-6": ["Зезя, покормил Шеву?", "Покормил, теперь он мой"],
+  "6-4": ["Черный, у тебя спички есть?", "Есть, но в каптерке"]
 };
 const loadedArenaImages = [];
 
@@ -5555,10 +5555,21 @@ function newMenu(){
 /* ================= ОНЛАЙН: P2P через PeerJS ================= */
 const NET_PREFIX = "spsvsv-a3-";
 const NET_APP = "svoi-protiv-svoih-alpha05925";
-let TRY_MOD = null;
+let TRY_MOD = null, TRY_ERR = "";
+const TRY_CDNS = [
+  "https://esm.run/trystero",
+  "https://esm.sh/trystero",
+  "https://cdn.jsdelivr.net/npm/trystero/+esm",
+  "https://esm.unpkg.com/trystero"
+];
 async function tryLib() {
-  if (!TRY_MOD) TRY_MOD = await import("https://esm.run/trystero");
-  return TRY_MOD;
+  if (TRY_MOD) return TRY_MOD;
+  let lastErr = null;
+  for (const url of TRY_CDNS) {
+    try { TRY_MOD = await import(url); return TRY_MOD; }
+    catch (e) { lastErr = e; TRY_ERR = url + " — " + (e && e.message ? e.message : e); }
+  }
+  throw lastErr || new Error("нет доступных адресов библиотеки");
 }
 async function tryJoin(code) {
   const lib = await tryLib();
@@ -5610,6 +5621,8 @@ function netMsg(m) {
 function netStatus(t) {
   const el = $("a3netStatus");
   if (el) el.textContent = t;
+  const err = $("a3netErr");
+  if (err) err.textContent = "";
 }
 function netOpen() {
   netCleanup(false);
@@ -5667,8 +5680,7 @@ async function netCreate() {
   try {
     room = await tryJoin(code);
   } catch (e) {
-    netStatus("Не удалось открыть комнату — проверь интернет или используй КОД-ОБМЕН ниже");
-    showNetRetry();
+    netFail("Не удалось открыть комнату", e);
     return;
   }
   net.role = "host";
@@ -5693,8 +5705,7 @@ async function netJoin() {
   try {
     room = await tryJoin(v);
   } catch (e) {
-    netStatus("Не удалось войти в комнату — проверь интернет или используй КОД-ОБМЕН ниже");
-    showNetRetry();
+    netFail("Не удалось войти в комнату", e);
     return;
   }
   net.role = "guest";
@@ -6023,6 +6034,19 @@ function netErrText(e) {
 function showNetRetry() {
   const el = $("a3netRetry");
   if (el) el.style.display = "block";
+}
+function netFail(head, e) {
+  const libFail = typeof TRY_ERR === "string" && TRY_ERR.length > 0;
+  const msg = libFail
+    ? "Библиотека связи не загрузилась ни с одного из " + TRY_CDNS.length + " адресов"
+    : head + " — проверь интернет или используй КОД-ОБМЕН ниже";
+  netStatus(msg);
+  const err = $("a3netErr");
+  if (err) err.textContent = libFail ? ("Причина: " + TRY_ERR) : "";
+  showNetRetry();
+  const jb = $("a3netJoinBox"), mb = $("a3manBox");
+  if (jb) jb.style.display = "flex";
+  if (mb) mb.style.display = "block";
 }
 function netRetry() {
   const a = net.lastAction;
@@ -6374,6 +6398,7 @@ return {
  <div id="a3lobbyBox">
   <div class="a3title" style="margin:0">ОНЛАЙН БОЙ</div>
   <div id="a3netStatus">Создай бой и скажи код сопернику — или введи его код</div>
+  <div id="a3netErr" style="color:#ff9a9a;font-size:11px;min-height:14px;word-break:break-all"></div>
   <div id="a3netCodeBox"></div>
   <div id="a3netJoinBox">
    <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
