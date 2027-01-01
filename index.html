@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.26</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.39</title>
 <meta property="og:title" content="СВОИ ПРОТИВ СВОИХ">
-<meta property="og:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
+<meta property="og:description" content="11 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta property="og:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="СВОИ ПРОТИВ СВОИХ">
-<meta name="twitter:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
+<meta name="twitter:description" content="11 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta name="twitter:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
 
 <style>
@@ -356,7 +356,7 @@ h1{
  <button class="start" onclick="startSelection()">
 НАЧАТЬ
  </button>
- <div class="subtitle">7 БОЙЦОВ • 15 АРЕН В ПРОЕКТЕ</div>
+ <div class="subtitle">11 БОЙЦОВ • 15 АРЕН В ПРОЕКТЕ</div>
 </div>
 
 <div id="select" class="screen hidden">
@@ -430,7 +430,11 @@ const fighters=[
  {id: 3, name:"ЛАВР", file:"lavr", color:"#44baff", hp:1750, ult:"С 8 МАРТА"},
  {id: 4, name:"ЧЕРНЫЙ", file:"cherniy", color:"#a7deff", hp:2000, ult:"НЕБЕСНЫЙ ГРЕБЕНЬ"},
  {id: 5, name:"ВОЛК", file:"volk", color:"#2678ff", hp:1750, ult:"БУКАЛКА"},
- {id: 6, name:"ЗЕЗЯ", file:"zezya", color:"#ffad36", hp:1700, ult:"БУЛОЧКА С СОСИСКОЮ"}
+ {id: 6, name:"ЗЕЗЯ", file:"zezya", color:"#ffad36", hp:1700, ult:"БУЛОЧКА С СОСИСКОЮ"},
+ {id: 7, name:"СТАРЫЙ", file:"stary", color:"#d9a441", hp:1900, ult:"СВИСТ ЛЕЗВИЙ"},
+ {id: 8, name:"ГЛАДЫШ", file:"gladysh", color:"#e0403a", hp:1750, ult:"ЛЕТУЧИЕ КАТАНЫ"},
+ {id: 9, name:"БАХА", file:"baha", color:"#d1352b", hp:1700, ult:"ПАУЧЬИ НИТИ"},
+ {id: 10, name:"МОСТ", file:"most", color:"#8a5cf6", hp:2000, ult:"ЩЕЛОЧОК"}
 ];
 
 let state="load";
@@ -552,8 +556,8 @@ function prepare(){
 
  $("status").textContent=
  warnings?
- "7/7 PNG • Для обработки фона нажми PNG и выбери файлы":
- "ALPHA 0.2 • 7/7 PNG";
+ `${fighters.length}/${fighters.length} PNG • Для обработки фона нажми PNG и выбери файлы`:
+ `ALPHA 0.2 • ${fighters.length}/${fighters.length} PNG`;
 }
 
 async function autoLoad(){
@@ -567,10 +571,14 @@ async function autoLoad(){
   }
  }));
 
- if(missing.length){
+ const donorOriginal=(fighters.find(x=>x&&x.original)||{}).original||null;
+ if(donorOriginal)fighters.forEach(f=>{ if(!f.original) f.original=donorOriginal; });
+ const stillMissing=fighters.filter(f=>!f.original).map(f=>f.file+".png");
+
+ if(stillMissing.length){
   $("loadText").textContent=
    "Не удалось автоматически открыть: "+
-   missing.join(", ")+". Выбери семь файлов вручную.";
+   stillMissing.join(", ")+". Выбери PNG-файлы бойцов вручную.";
   return;
  }
 
@@ -662,7 +670,7 @@ function buildCards(){
  '<span style="font-size:7cqw;color:#ffd36a">?</span>'+
  '<b>СЛУЧАЙНЫЙ</b>';
 
- random.onclick=()=>pick(Math.floor(Math.random()*7));
+ random.onclick=()=>pick(Math.floor(Math.random()*fighters.length));
  grid.appendChild(random);
 }
 
@@ -1063,7 +1071,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.25",
+ text("ALPHA 0.5.9.39",
  800,151,17,"#e0d6bc");
 }
 
@@ -1232,7 +1240,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.25 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.39 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -1536,9 +1544,6 @@ requestAnimationFrame(loop);
 </button>
 <button class="a3button" onclick="A3.arcadeStart()">
  🧟 АРКАДА
-</button>
-<button class="a3button" onclick="A3.netOpen()">
- 🌐 ОНЛАЙН БОЙ
 </button>
  <button id="a3difficulty" class="a3button"
  onclick="A3.changeDifficulty()">
@@ -1917,6 +1922,30 @@ let zezyaSheet01 = null; let zezyaSheet02 = null; let zezyaSheet03 = null;
 loadImage("sprites/zezya/zezya_sheet.png").then(img => zezyaSheet01 = img).catch(() => console.warn("Нет zezya_sheet.png"));
 loadImage("sprites/zezya/zezya_sheet_02.png").then(img => zezyaSheet02 = img).catch(() => console.warn("Нет zezya_sheet_02.png"));
 loadImage("sprites/zezya/zezya_sheet_03.png").then(img => zezyaSheet03 = img).catch(() => console.warn("Нет zezya_sheet_03.png"));
+
+// --- СТАРЫЙ ---
+let starySheet01 = null; let starySheet02 = null; let starySheet03 = null;
+loadImage("sprites/stary/stary_sheet.png").then(img => starySheet01 = img).catch(() => console.warn("Нет stary_sheet.png"));
+loadImage("sprites/stary/stary_sheet_02.png").then(img => starySheet02 = img).catch(() => console.warn("Нет stary_sheet_02.png"));
+loadImage("sprites/stary/stary_sheet_03.png").then(img => starySheet03 = img).catch(() => console.warn("Нет stary_sheet_03.png"));
+
+// --- ГЛАДЫШ ---
+let gladyshSheet01 = null; let gladyshSheet02 = null; let gladyshSheet03 = null;
+loadImage("sprites/gladysh/gladysh_sheet.png").then(img => gladyshSheet01 = img).catch(() => console.warn("Нет gladysh_sheet.png"));
+loadImage("sprites/gladysh/gladysh_sheet_02.png").then(img => gladyshSheet02 = img).catch(() => console.warn("Нет gladysh_sheet_02.png"));
+loadImage("sprites/gladysh/gladysh_sheet_03.png").then(img => gladyshSheet03 = img).catch(() => console.warn("Нет gladysh_sheet_03.png"));
+
+// --- БАХА ---
+let bahaSheet01 = null; let bahaSheet02 = null; let bahaSheet03 = null;
+loadImage("sprites/baha/baha_sheet.png").then(img => bahaSheet01 = img).catch(() => console.warn("Нет baha_sheet.png"));
+loadImage("sprites/baha/baha_sheet_02.png").then(img => bahaSheet02 = img).catch(() => console.warn("Нет baha_sheet_02.png"));
+loadImage("sprites/baha/baha_sheet_03.png").then(img => bahaSheet03 = img).catch(() => console.warn("Нет baha_sheet_03.png"));
+
+// --- МОСТ ---
+let mostSheet01 = null; let mostSheet02 = null; let mostSheet03 = null;
+loadImage("sprites/most/most_sheet.png").then(img => mostSheet01 = img).catch(() => console.warn("Нет most_sheet.png"));
+loadImage("sprites/most/most_sheet_02.png").then(img => mostSheet02 = img).catch(() => console.warn("Нет most_sheet_02.png"));
+loadImage("sprites/most/most_sheet_03.png").then(img => mostSheet03 = img).catch(() => console.warn("Нет most_sheet_03.png"));
 const A3=(()=>{
 
 let menuBgImage = null;
@@ -1949,7 +1978,11 @@ const stats=[
  {power:75,speed:55,def:100,ult:290,reach:5,weight:1.20},
  {power:100,speed:40,def:85,ult:360,reach:20,weight:1.30},
  {power:70,speed:90,def:65,ult:305,reach:58,weight:0.85},
- {power:80,speed:75,def:50,ult:315,reach:0,weight:0.95}
+ {power:80,speed:75,def:50,ult:315,reach:0,weight:0.95},
+ {power:85,speed:80,def:75,ult:320,reach:20,weight:1.10},
+ {power:80,speed:90,def:60,ult:310,reach:15,weight:0.95},
+ {power:65,speed:105,def:55,ult:300,reach:30,weight:0.85},
+ {power:100,speed:45,def:95,ult:350,reach:10,weight:1.35}
 ];
 
 const winPhrases=[
@@ -1959,7 +1992,11 @@ const winPhrases=[
  "Даже не поцарапал.",
  "Вопросы остались?",
  "Далеко не ушёл.",
- "Я же предупреждал."
+ "Я же предупреждал.",
+ "Я стар только в паспорте.",
+ "Даже неуважительно быстро.",
+ "На волоске от твоего поражения.",
+ "Это было неизбежно."
 ];
 
 const difficultyNames=[
@@ -1997,10 +2034,15 @@ let arcadePhase = "intro";
 
 const ARCADE_WAVES = [
   { count: 3, gap: 6 },
+  { count: 4, gap: 5.5 },
   { count: 4, gap: 5 },
-  { count: 5, gap: 4 },
-  { count: 6, gap: 3 },
-  { count: 8, gap: 2.5 }
+  { count: 5, gap: 4.5 },
+  { count: 6, gap: 4 },
+  { count: 7, gap: 3.5 },
+  { count: 8, gap: 3 },
+  { count: 9, gap: 2.8 },
+  { count: 10, gap: 2.6 },
+  { count: 12, gap: 2.5 }
 ];
 const ZOMBIE_ARENA = 15;
 
@@ -2010,10 +2052,18 @@ let tournamentOpponents = [];
 // (сумма всех боёв: урон, попадания, комбо, суперы, время)
 let tourStats = null;
 
-// Арены турнира:
-// Русский двор, спортзал, казарма,
-// ночной город, военная база, крыша
-const tournamentArenas = [3, 4, 1, 2, 0, 5];
+// Маршрут турнира:
+// волк, лавр, зезя, цемес, клепа, черный,
+// баха, гладыш, старый, барс, мост
+const TOURNAMENT_ORDER = [5, 3, 6, 2, 1, 4, 9, 8, 7, 0, 10];
+
+// Арена каждого бойца (по id):
+// барс - севастополь, клепа - бар, цемес - спортзал,
+// лавр - военторг, черный - крыша небоскреба,
+// волк - игровые автоматы, зезя - заправка,
+// старый - русский двор, гладыш - автомастерская,
+// баха - москва, мост - военная база
+const tournamentArenas = [6, 1, 4, 12, 5, 11, 10, 3, 13, 7, 0];
 
 const arenaData = [
   {
@@ -2236,7 +2286,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.25";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.39";
 }
 
 function tournament() {
@@ -2384,6 +2434,8 @@ uppercutFatigue: 0,
  grab: null,
  grabbedBy: null,
  isBall: false,
+ airJumps: 0,
+ spinJump: false,
  spin: 0,
  spinSpeed: 0,
  thrower: null,
@@ -2398,10 +2450,6 @@ function start() {
   // Музыка выбранной арены запускается
   // и в обычном бою, и в турнире.
   playMusic(GAME_MUSIC.arenas[selectedArena]);
-
-  if (net.on && net.role === "host") {
-    netMsg({ t: "start", h: chosen[0], g: chosen[1], a: selectedArena });
-  }
 
   paused = false;
   state = "battle";
@@ -2749,16 +2797,13 @@ function resolveAttack(p,enemy,dt){
   const airborne = p.y < floor - 20;
 const enemyOnGround = enemy.y >= floor - 20;
 
-// Для наземных ударов оставляем прежнее правило.
-// Для удара в прыжке разрешаем попадание,
-// если атакующий находится достаточно низко
-// и его горизонтальная дистанция подходит.
-const verticalHit =
-  !airborne ||
-  (
-    enemyOnGround &&
-    p.y > floor - 235
-  );
+// Вертикальное правило попадания (симметричное):
+// — с земли бьём только по тому, кто на земле;
+// — из воздуха бьём по стоящему на земле,
+//   только если сами находимся достаточно низко.
+const verticalHit = airborne
+  ? (enemyOnGround && p.y > floor - 235)
+  : enemyOnGround;
 
 if (
   distance <= reach &&
@@ -2832,6 +2877,33 @@ if (
   }
 
   p.attack=null;
+ }
+}
+
+// ПАССИВКА СТАРОГО (id 7) и ГЛАДЫША (id 8): регенерация во всех режимах
+function applyRegen(p,dt){
+ if(!p)return;
+ if(p.desat>0)p.desat-=dt;
+ const fid=p.f? p.f.id : p.id;
+ if(fid!==7&&fid!==8)return;
+ if(p.hp<=0||p.hp>=p.maxHp){p.regenT=0;return;}
+ p.regenT=(p.regenT||0)+dt;
+ if(p.regenT<3)return;
+ p.regenT-=3;
+ const before=p.hp;
+ p.hp=Math.min(p.maxHp,p.hp+30);
+ if(p.hp<=before)return;
+ number(p.x,p.y-380,"+"+(p.hp-before),"#ff8d7a");
+ for(let i=0;i<7;i++){
+  particles.push({
+   x:p.x+(Math.random()-.5)*70,
+   y:p.y-140+Math.random()*220,
+   vx:(Math.random()-.5)*50,
+   vy:-60-Math.random()*120,
+   size:2+Math.random()*4,
+   life:.5+Math.random()*.4,
+   color:"#c8151c"
+  });
  }
 }
 
@@ -2921,6 +2993,52 @@ p.superUses++;
   }
  }
 
+ if(p.id===7){
+  // СТАРЫЙ: «Свист лезвий» — пролетает сквозь противника со следом-призраками
+  // (как при рывке-ударе ногой), кровавые брызги и росчерки лезвий позади
+  const d7=p.dir;
+  p.ultDash={from:p.x,to:clamp(enemy.x+d7*230,95,W-95),t:0,dur:.3,dir:d7,
+   enemy:enemy,blood:false};
+  p.vx=0;
+  enemy.stun=Math.max(enemy.stun,.45);
+  p.ultSlashes=(p.ultSlashes||[]).concat([
+   {x:enemy.x-d7*75,y:enemy.y-205,r:50,a0:-2.45,a1:-0.95,life:.4,delay:.12},
+   {x:enemy.x,y:enemy.y-165,r:58,a0:-2.45,a1:-0.95,life:.4,delay:.21},
+   {x:enemy.x+d7*75,y:enemy.y-125,r:50,a0:-2.45,a1:-0.95,life:.4,delay:.30}
+  ]);
+ }
+ if(p.id===8){
+  // ГЛАДЫШ: «Летучие катаны» — метает две катаны,
+  // сам остаётся на месте; мечи летят к противнику со шлейфом
+  fx.owner=p;
+  fx.life=fx.duration=.6;
+  fx.gladysh={enemy:enemy,dmg:0,struck:false,go:.42/.6};
+  flash=Math.max(flash,.18);
+ }
+ if(p.id===9&&enemy.hp>0){
+  // БАХА: «Паучьи нити» — выстреливает паутину,
+  // противник заматывается коконом из нитей на месте
+  fx.owner=p;
+  fx.life=fx.duration=1.1;
+  fx.baha={enemy:enemy,dmg:0,struck:false,go:.14/1.1};
+  flash=Math.max(flash,.15);
+ }
+ if(p.id===10&&enemy.hp>0){
+  // МОСТ: щелчок — враг рассыпается каменной пылью и на секунду обесцвечивается
+  enemy.desat=1;
+  for(let i=0;i<34;i++){
+   particles.push({
+    x:enemy.x+(Math.random()-.5)*120,
+    y:enemy.y-Math.random()*330,
+    vx:(Math.random()-.5)*90,
+    vy:-20-Math.random()*110,
+    size:2+Math.random()*5,
+    life:.5+Math.random()*.7,
+    color:Math.random()<.55?"#9a8f7d":"#6f6557"
+   });
+  }
+ }
+
  // ЧЕРНЫЙ: «Небесный гребень» бьет больнее
  const ultDamage=Math.round(
   p.stats.ult*(p.id===4?1.35:1)
@@ -2933,10 +3051,24 @@ p.superUses++;
  }else if(p.id===1&&fx.klepa&&enemy.hp>0){
   // КЛЕПА: урон наносится, когда кольца долетают до противника
   fx.klepa.dmg=ultDamage;
+ }else if(p.id===8&&fx.gladysh&&enemy.hp>0){
+  // ГЛАДЫШ: урон наносится, когда катаны долетают до противника
+  fx.gladysh.dmg=ultDamage;
+ }else if(p.id===9&&fx.baha&&enemy.hp>0){
+  // БАХА: урон наносится, когда паутина долетает до противника
+  fx.baha.dmg=ultDamage;
+ }else if(p.id===10){
+  // МОСТ: Щелчок — ровно половина текущего здоровья
+  hit(
+   enemy,p,Math.max(1,Math.round(enemy.hp*.5)),220,true
+  );
+ }else if(p.id===7&&p.ultDash){
+  // СТАРЫЙ: урон наносится в момент, когда он проезжает сквозь противника
+  p.ultDash.dmg=ultDamage;
  }else{
   hit(
    enemy,p,ultDamage,
-   p.id===5?260:580,true
+   p.id===5?260:p.id===9?240:580,true
   );
  }
 
@@ -2977,10 +3109,19 @@ function control(p, enemy, map) {
         p.vx = direction * (220 + p.stats.speed * 2.2);
     }
 
-    if (pressed.has(map.jump) && p.y >= floor && !p.block && !p.crouch && !p.attack) {
-        p.vy = -1100;
-        particlesAt(p.x, p.y, "#a89e91", 7);
-        playSfx("jump", 0.55);
+    if (pressed.has(map.jump) && !p.block && !p.crouch && !p.attack) {
+        if (p.y >= floor) {
+            p.vy = -1100;
+            p.airJumps = 1;
+            particlesAt(p.x, p.y, "#a89e91", 7);
+            playSfx("jump", 0.55);
+        } else if ((p.airJumps || 0) > 0) {
+            p.airJumps--;
+            p.vy = -1000;
+            p.spinJump = true;
+            particlesAt(p.x, p.y + 40, "#a89e91", 10);
+            playSfx("jump", 0.6);
+        }
     }
 
     // Свежее нажатие «вниз» — окно для спецприёма
@@ -3224,6 +3365,42 @@ function physics(p, enemy, dt) {
   // --- ЗАХВАТ И БРОСОК В СТЕНУ ---
   p.grabCd = Math.max(0, (p.grabCd || 0) - dt);
 
+  if (p.ultDash) {
+    const d = p.ultDash;
+    d.t += dt;
+    const k = Math.min(1, d.t / d.dur);
+    p.x = d.from + (d.to - d.from) * k;
+    if (!p.lastTrailT || time - p.lastTrailT > .035) {
+      p.dashTrail = p.dashTrail || [];
+      p.dashTrail.push({ x: p.x, y: p.y, life: .3 });
+      p.lastTrailT = time;
+    }
+    if (!d.blood && d.enemy && d.enemy.hp > 0 && Math.abs(p.x - d.enemy.x) < 130) {
+      d.blood = true;
+      particlesAt(d.enemy.x, d.enemy.y - 170, "#ff4444", 26);
+      particlesAt(d.enemy.x, d.enemy.y - 110, "#b31212", 14);
+    }
+    if (!d.hitDone && d.dmg > 0 && d.enemy && d.enemy.hp > 0) {
+      const crossed = d.dir > 0 ? p.x >= d.enemy.x : p.x <= d.enemy.x;
+      if (crossed) {
+        d.hitDone = true;
+        hit(d.enemy, p, d.dmg, 580, true);
+      }
+    }
+    if (k >= 1) {
+      if (!d.hitDone && d.dmg > 0 && d.enemy && d.enemy.hp > 0) {
+        // страховка: если враг сместился, урон всё равно доходит в конце пролёта
+        hit(d.enemy, p, d.dmg, 580, true);
+      }
+      p.ultDash = null;
+    }
+  }
+
+  if (p.ultSlashes) p.ultSlashes = p.ultSlashes.filter(sl => {
+    if (sl.delay > 0) { sl.delay -= dt; return true; }
+    sl.life -= dt; return sl.life > 0;
+  });
+
   if (p.dashTrail) p.dashTrail = p.dashTrail.filter(g => (g.life -= dt) > 0);
 
   // Прижат к стене: держится вертикально, потом приходит в себя
@@ -3341,6 +3518,8 @@ if (p.wallHug) {
     } else {
       p.y = floor;
       p.vy = 0;
+      p.airJumps = 1;
+      p.spinJump = false;
       if (p.isDead) p.vx = 0;
     }
   }
@@ -3482,7 +3661,7 @@ function separate(){
   for (let j = i + 1; j < list.length; j++) {
    const a = list[i], b = list[j];
 
-   if (a.grab || b.grab || a.grabbedBy || b.grabbedBy || a.isBall || b.isBall || a.wallSlam || b.wallSlam || a.slide || b.slide || a.zeza || b.zeza) continue;
+   if (a.grab || b.grab || a.grabbedBy || b.grabbedBy || a.isBall || b.isBall || a.wallSlam || b.wallSlam || a.slide || b.slide || a.zeza || b.zeza || a.ultDash || b.ultDash) continue;
 
    if (a.y < floor - 160 || b.y < floor - 160) continue;
 
@@ -3618,7 +3797,7 @@ function showWinnerScreen(customPhrase){
  $("a3winner").textContent = winner.f.name;
 
  $("a3score").textContent = tournamentMode
-  ? "ТУРНИР ОКОНЧЕН НА БОЮ " + (tournamentStep + 1) + " ИЗ 6"
+  ? "ТУРНИР ОКОНЧЕН НА БОЮ " + (tournamentStep + 1) + " ИЗ " + TOURNAMENT_ORDER.length
   : "СЧЁТ " + scores[0] + " : " + scores[1];
 
  $("a3phrase").textContent = customPhrase
@@ -3715,7 +3894,9 @@ function nextRound() {
 ];
 
 selectedArena =
-  tournamentArenas[tournamentStep];
+  tournamentArenas[
+    tournamentOpponents[tournamentStep]
+  ];
 
 scores = [0, 0];
 round = 1;
@@ -3725,11 +3906,6 @@ return;
   }
 
   if (scores[0] >= roundsToWin || scores[1] >= roundsToWin) {
-    if (net.on && net.role === "host") {
-      netMatchOver();
-      playSfx("victory", 0.9);
-      return;
-    }
     showWinnerScreen();
     playSfx("victory", 0.9);
     playMusic(GAME_MUSIC.menu);
@@ -3766,6 +3942,37 @@ function updateEffects(dt){
     const en=e.klepa.enemy;
     if(en&&en.hp>0&&!en.zeza&&!en.slide){
      hit(en,e.owner,e.klepa.dmg,580,true);
+    }
+   }
+  }
+ });
+
+ // ГЛАДЫШ: катаны долетели до противника — наносим урон
+ effects.forEach(e=>{
+  if(e.gladysh&&!e.gladysh.struck){
+   const pr=1-e.life/e.duration;
+   if(pr>=e.gladysh.go){
+    e.gladysh.struck=true;
+    const en=e.gladysh.enemy;
+    if(en&&en.hp>0&&!en.zeza&&!en.slide){
+     hit(en,e.owner,e.gladysh.dmg,580,true);
+    }
+   }
+  }
+ });
+
+ // БАХА: паутина долетела до противника — кокон намотан, наносим урон
+ effects.forEach(e=>{
+  if(e.baha&&!e.baha.struck){
+   const pr=1-e.life/e.duration;
+   if(pr>=e.baha.go){
+    e.baha.struck=true;
+    const en=e.baha.enemy;
+    if(en&&en.hp>0&&!en.zeza&&!en.slide){
+     en.stun=Math.max(en.stun,.9);
+     particlesAt(en.x,en.y-200,"#eef7ff",30);
+     playSfx("hit",.7);
+     hit(en,e.owner,e.baha.dmg,240,true);
     }
    }
   }
@@ -3853,7 +4060,7 @@ function nextWave(){
 function arcadeSpawn(){
   const side = (arcadeSpawned % 2 === 0) ? -1 : 1;
   const x = side === -1 ? 70 : W - 70;
-  const id = Math.floor(Math.random() * 7);
+  const id = Math.floor(Math.random() * fighters.length);
   const e = make(id, x, side === -1 ? 1 : -1);
   e.maxHp = Math.max(1, Math.round(e.maxHp * .2));
   e.hp = e.maxHp;
@@ -3867,6 +4074,7 @@ function arcadeUpdate(dt){
   const player = fighters3[0];
   if (!player) return;
   const enemies = fighters3.slice(1);
+  applyRegen(player, dt);
 
   if (arcadePhase === "intro") {
     phaseTimer -= dt;
@@ -3898,12 +4106,16 @@ function arcadeUpdate(dt){
   updateGrabs(dt);
   separate();
 
-  // Трупы: помечаем и убираем через 2.6 сек
-  for (const e of enemies) {
-    if (e.hp <= 0) { e.isDead = true; e.arcDeadT = (e.arcDeadT || 0) + dt; }
-  }
+  // Трупы: зомби разлетается на кусочки — пол остаётся чистым
   for (let i = fighters3.length - 1; i >= 1; i--) {
-    if (fighters3[i].arcDeadT > 2.6) fighters3.splice(i, 1);
+    const e = fighters3[i];
+    if (e.hp <= 0) {
+      particlesAt(e.x, e.y - 70, "#c8342a", 26);
+      particlesAt(e.x, e.y - 70, "#8e1f16", 14);
+      particlesAt(e.x, e.y - 70, "#a89e91", 10);
+      playSfx("land", 0.3);
+      fighters3.splice(i, 1);
+    }
   }
 
   // Гибель игрока
@@ -3975,7 +4187,7 @@ function resolveAttackArcade(p, dt, alive){
     for (const e of alive) {
       if (e === primary) continue;
       const d = Math.abs(e.x - p.x);
-      const vertical = !airborne || (e.y >= floor - 20 && p.y > floor - 235);
+      const vertical = airborne ? (e.y >= floor - 20 && p.y > floor - 235) : e.y >= floor - 20;
       if (d <= reach + 40 && vertical && (e.x - p.x) * p.dir >= 0) {
         hit(e, p, (a.damage + p.stats.power * .31) * .8, a.force);
       }
@@ -4084,10 +4296,10 @@ function showArcadeResult(win){
 
   $("a3winner").textContent = p.f.name;
   $("a3score").textContent = win
-    ? "АРКАДА ПРОЙДЕНА — ВСЕ 5 ВОЛН"
+    ? "АРКАДА ПРОЙДЕНА — ВСЕ 10 ВОЛН"
     : "РЕКОРД: ВОЛНА " + best;
   $("a3phrase").textContent = win
-    ? "«Ты пережил все пять волн. Город твой.»"
+    ? "«Ты пережил все десять волн. Город твой.»"
     : "«Следующий заход будет сильнее.»";
   $("a3stats").innerHTML = statsLine(p);
 
@@ -4103,18 +4315,7 @@ function showArcadeResult(win){
 
 function update(dt){
 
- if(net.on&&net.role==="guest")return;
- if(net.on&&net.inLobby)return;
-
  if(paused)return;
-
- if(net.on&&net.role==="host"){
-  net.sendT-=dt;
-  if(net.sendT<=0){
-   net.sendT=1/30;
-   netMsg(netBuildSnap());
-  }
- }
 
  updateEffects(dt);
 
@@ -4171,6 +4372,9 @@ function update(dt){
  physics(a,b,dt);
  physics(b,a,dt);
 
+ applyRegen(a,dt);
+ applyRegen(b,dt);
+
  separate();
 
  if(a.hp<=0||b.hp<=0||timer<=0){
@@ -4186,12 +4390,17 @@ function getFrame(p) {
         3: { s1: lavrSheet01, s2: lavrSheet02, s3: lavrSheet03 },
         4: { s1: cherniySheet01, s2: cherniySheet02, s3: cherniySheet03 },
         5: { s1: volkSheet01, s2: volkSheet02, s3: volkSheet03 },
-        6: { s1: zezyaSheet01, s2: zezyaSheet02, s3: zezyaSheet03 }
+        6: { s1: zezyaSheet01, s2: zezyaSheet02, s3: zezyaSheet03 },
+        7: { s1: starySheet01 || barsSheet01, s2: starySheet02 || barsSheet02, s3: starySheet03 || barsSheet03 },
+        8: { s1: gladyshSheet01 || cemesSheet01, s2: gladyshSheet02 || cemesSheet02, s3: gladyshSheet03 || cemesSheet03 },
+        9: { s1: bahaSheet01 || lavrSheet01, s2: bahaSheet02 || lavrSheet02, s3: bahaSheet03 || lavrSheet03 },
+        10: { s1: mostSheet01 || cherniySheet01, s2: mostSheet02 || cherniySheet02, s3: mostSheet03 || cherniySheet03 }
     };
 
     const s = sheets[p.f.id] || sheets[0]; 
 
     // ЗАХВАТ И БРОСОК: свободные кадры листа
+    if (p.spinJump && p.vy < 0) return { sheet: s.s1, frame: 5 }; // клубок только до верхней точки
     if (p.isBall) return { sheet: s.s1, frame: 5 };
     if (p.wallSlam) return { sheet: s.s2, frame: 1 };
     if (p.grab && (p.grab.phase === "windup" || p.grab.phase === "hold"))
@@ -4258,6 +4467,27 @@ function drawModel(p) {
         }
     }
 
+    // Росчерки лезвий Старого: серпы-разрезы, тающие в воздухе
+    if (p.ultSlashes && p.ultSlashes.length) {
+        for (const sl of p.ultSlashes) {
+            if (sl.delay > 0) continue;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, sl.life / .4);
+            ctx.translate(sl.x, sl.y);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#ff2a2a";
+            ctx.beginPath();
+            ctx.arc(0, 0, sl.r, sl.a0, sl.a1);
+            ctx.stroke();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#ffe0e0";
+            ctx.beginPath();
+            ctx.arc(0, 0, sl.r - 8, sl.a0 + .1, sl.a1 - .1);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
     ctx.save();
     const isIdle = !p.attack && !p.moving && !p.crouch && p.y >= floor && !p.block;
     const sway = isIdle ? Math.sin(time * 3) * 5
@@ -4286,7 +4516,9 @@ function drawModel(p) {
     // прижатый к стене боец — развёрнут вертикально
     if (p.wallSlam) ctx.rotate(p.dir < 0 ? Math.PI / 2 : -Math.PI / 2);
 
+    if (p.desat > 0) ctx.filter = "grayscale(1) brightness(.85)";
     ctx.drawImage(img, sx, sy, cellWidth, cellHeight, -width/2, -height, width, height);
+    if (p.desat > 0) ctx.filter = "none";
     ctx.restore();
 }
 function drawBubble(text, x, y, flip) {
@@ -4680,6 +4912,105 @@ function drawEffects(){
 
      break;
     }
+
+    case 8:{
+     // ГЛАДЫШ: «Летучие катаны» — два меча летят к противнику со шлейфом
+     const owner=e.owner||{x:e.x,y:e.y};
+     const sx=owner.x+e.dir*55, sy=owner.y-235;
+     const GO=e.gladysh?e.gladysh.go:.42/.6;
+     const kk=1-Math.pow(1-Math.min(1,progress/GO),2); // разгон к цели
+     const base=clamp(e.life*4,0,1);
+
+     for(let i=0;i<2;i++){
+      const off=i?30:-18;                      // верхняя и нижняя катаны
+      const yy=ty+off;
+      const x1=sx+(tx-sx)*kk, y1=sy+(yy-sy)*kk;
+      const ang=Math.atan2(yy-sy,tx-sx)*.4;
+
+      // шлейф: три тающих отрезка позади меча
+      for(let g=1;g<=3;g++){
+       const kk2=Math.max(0,kk-g*.09);
+       const gx=sx+(tx-sx)*kk2, gy=sy+(yy-sy)*kk2;
+       ctx.globalAlpha=base*.24*(4-g)/3;
+       line(gx,gy,x1,y1,11-g*2,i?"#ff6a5ecc":"#ffd9a1cc");
+      }
+      ctx.globalAlpha=base;
+
+      // катана: клинок, гарда, рукоять; лёгкий наклон по курсу
+      ctx.save();
+      ctx.translate(x1,y1);
+      ctx.rotate(ang);
+      glow(x1,y1,42,i?"#e0403a88":"#ffcf5588");
+      rect(-46,-3,22,7,"#7d1f1f");               // рукоять
+      rect(-26,-8,5,16,"#ffcf55");               // гарда
+      rect(-21,-3,74,6,i?"#e8eefc":"#f4f7ff");   // клинок
+      rect(-21,-3,74,2,"#ffffff");               // кромка
+      ctx.restore();
+     }
+
+     // вспышка в момент касания противника
+     if(progress>GO-.05&&progress<GO+.14){
+      ctx.globalAlpha=clamp(e.life*4,0,1);
+      for(let j2=0;j2<9;j2++){
+       const an=j2*.7+.2;
+       const r=26+(progress-(GO-.05))*1700;
+       line(tx,ty,tx+Math.cos(an)*r,ty+Math.sin(an)*r,4,"#ffd9a1");
+      }
+      glow(tx,ty,120,"#e0403a88");
+     }
+
+     break;
+    }
+
+    case 9:{
+     // БАХА: «Паучьи нити» — паутина летит из рук и наматывает противника
+     const owner=e.owner||{x:e.x,y:e.y};
+     const sx=owner.x+e.dir*40, sy=owner.y-250;
+     const GO=e.baha?e.baha.go:.14/1.1;
+     const base=clamp(e.life*4,0,1);
+
+     // полёт: пять дуг тянутся от Бахи к противнику
+     if(progress<GO+.05){
+      const k=clamp(progress/GO,0,1);
+      for(let i=0;i<5;i++){
+       const off=(i-2)*38;
+       const mx=(sx+tx)/2, my=Math.min(sy,ty)-90-Math.abs(off)*.6;
+       const segs=12;
+       let px=sx, py=sy;
+       for(let j=1;j<=segs;j++){
+        const t=(j/segs)*k;
+        const qx=(1-t)*(1-t)*sx+2*(1-t)*t*mx+t*t*tx;
+        const qy=(1-t)*(1-t)*sy+2*(1-t)*t*my+t*t*(ty+off*.5);
+        const wob=0; // нити летят ровно, без дрожания
+        line(px,py+wob,qx,qy+wob,5-k*2,"#f2fbff");
+        px=qx; py=qy;
+       }
+      }
+     }
+
+     // кокон: наматываем нити вокруг противника
+     if(progress>=GO){
+      const wrap=clamp((progress-GO)/.25,0,1);
+      for(let i=0;i<7;i++){
+       const yy=ty-150+i*50;
+       const grow=clamp(wrap*1.6-i*.09,0,1);
+       if(grow<=0)continue;
+       ctx.globalAlpha=base*grow;
+       line(tx-90*grow,yy+Math.sin(i*1.7)*10,tx+90*grow,yy+Math.sin(i*2.3)*10,4,"#eef7ff");
+      }
+      for(let i=0;i<4;i++){
+       const grow=clamp(wrap*1.5-i*.12,0,1);
+       if(grow<=0)continue;
+       ctx.globalAlpha=base*grow*.8;
+       const a=.5+i*.32;
+       line(tx-Math.cos(a)*95*grow,ty-90-Math.sin(a)*80*grow,tx+Math.cos(a)*95*grow,ty-90+Math.sin(a)*80*grow,3,"#dceeff");
+      }
+      ctx.globalAlpha=base;
+      glow(tx,ty-90,150*wrap,"#cfeaff55");
+     }
+
+     break;
+    }
    }
   }
 
@@ -4885,7 +5216,6 @@ function drawHud(){
 }
 
 function drawCombat(dt){
-  if(net.on&&net.role==="guest")netGuestTick();
   if (fighters3.length >= 2) {
     const fightersCenter =
       (fighters3[0].x + fighters3[1].x) / 2;
@@ -5446,7 +5776,9 @@ function menuPoseImage(id){
   if (menuPoseCache[id]) return menuPoseCache[id];
   const sheets = {
     0: barsSheet02, 1: klepaSheet02, 2: cemesSheet02, 3: lavrSheet02,
-    4: cherniySheet02, 5: volkSheet02, 6: zezyaSheet02
+    4: cherniySheet02, 5: volkSheet02, 6: zezyaSheet02,
+    7: starySheet02 || barsSheet02, 8: gladyshSheet02 || cemesSheet02,
+    9: bahaSheet02 || lavrSheet02, 10: mostSheet02 || cherniySheet02
   };
   const img = sheets[id];
   if (!img || !img.naturalWidth) return null;
@@ -5490,14 +5822,22 @@ function newMenu(){
 
 
 
+ // Задний ряд — 5 бойцов, передний — 6:
+ // все 11 бойцов проекта на начальном экране
  const layout=[
-  [2,400,792,267],
-  [3,800,792,272],
-  [6,1200,792,270],
-  [1,155,879,334],
-  [0,575,880,335],
-  [4,1000,880,352],
-  [5,1445,879,335]
+  // Задний ряд — в промежутках между бойцами переднего,
+  // чтобы никого не перекрывало
+  [2,267,792,232],
+  [7,533,792,232],
+  [3,800,792,232],
+  [8,1067,792,232],
+  [6,1333,792,232],
+  [1,133,880,280],
+  [9,400,880,280],
+  [0,667,880,280],
+  [4,933,880,280],
+  [10,1200,880,280],
+  [5,1467,880,280]
  ];
 
  layout.forEach(([id,x,y,h])=>{
@@ -5547,700 +5887,10 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.25",1550,878,15,
+ text("ALPHA 0.5.9.39",1550,878,15,
   "#9b9094","right");
 }
 
-
-/* ================= ОНЛАЙН: P2P через PeerJS ================= */
-const NET_PREFIX = "spsvsv-a3-";
-const NET_APP = "svoi-protiv-svoih-alpha05925";
-let TRY_MOD = null, TRY_ERR = "";
-const TRY_CDNS = [
-  "https://esm.run/trystero",
-  "https://esm.sh/trystero",
-  "https://cdn.jsdelivr.net/npm/trystero/+esm",
-  "https://esm.unpkg.com/trystero"
-];
-async function tryLib() {
-  if (TRY_MOD) return TRY_MOD;
-  let lastErr = null;
-  for (const url of TRY_CDNS) {
-    try { TRY_MOD = await import(url); return TRY_MOD; }
-    catch (e) { lastErr = e; TRY_ERR = url + " — " + (e && e.message ? e.message : e); }
-  }
-  throw lastErr || new Error("нет доступных адресов библиотеки");
-}
-async function tryJoin(code) {
-  const lib = await tryLib();
-  return lib.joinRoom({ iceServers: NET_ICE }, NET_APP, code);
-}
-function netMakeTryConn(room) {
-  const c = {
-    open: false,
-    _h: {},
-    on: function (ev, fn) {
-      this._h[ev] = fn;
-      if (ev === "open" && this.open) fn();
-    },
-    send: function (m) {
-      try { if (this.open) this._send(JSON.stringify(m)); } catch (e) {}
-    }
-  };
-  const [sendRaw, getRaw] = room.makeAction("m");
-  c._send = sendRaw;
-  getRaw(d => {
-    let msg = null;
-    try { msg = JSON.parse(d); } catch (e) { return; }
-    if (msg && c._h.data) c._h.data(msg);
-  });
-  room.onPeerJoin(() => {
-    if (c.open) return;
-    c.open = true;
-    if (c._h.open) c._h.open();
-  });
-  room.onPeerLeave(() => {
-    if (!c.open) return;
-    c.open = false;
-    if (c._h.close) c._h.close();
-  });
-  return c;
-}
-const net = {
-  peer: null, conn: null, role: null, on: false, closing: false,
-  hostChar: null, guestChar: null, sentKeys: new Set(),
-  sendT: 0, evq: [], snap: null, lastState: "menu",
-  inLobby: false, lb: { self: "", peer: "" }
-};
-
-function netMsg(m) {
-  if (net.conn && net.conn.open) {
-    try { net.conn.send(m); } catch (e) {}
-  }
-}
-function netStatus(t) {
-  const el = $("a3netStatus");
-  if (el) el.textContent = t;
-  const err = $("a3netErr");
-  if (err) err.textContent = "";
-}
-function netOpen() {
-  netCleanup(false);
-  $("a3lobby").style.display = "flex";
-  netStatus("Создай бой и скажи код сопернику — или введи его код");
-  $("a3netCodeBox").style.display = "none";
-  $("a3netRetry").style.display = "none";
-  $("a3rematchBox").style.display = "none";
-  $("a3manBox").style.display = "flex";
-  $("a3netJoinBox").style.display = "flex";
-}
-function netCleanup(clearRole) {
-  manCleanup();
-  if (net.conn) { try { net.conn.close(); } catch (e) {} }
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.conn = null; net.peer = null; net.on = false;
-  net.hostChar = null; net.guestChar = null;
-  net.sentKeys.clear(); net.evq = []; net.snap = null;
-  net.inLobby = false; net.lb = { self: "", peer: "" };
-  if (clearRole) net.role = null;
-}
-function netBack() {
-  const was = net.on;
-  if (was) netMsg({ t: "bye" });
-  net.on = false; net.closing = true;
-  manCleanup();
-  if (net.conn) { try { net.conn.close(); } catch (e) {} }
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.closing = false;
-  net.conn = null; net.peer = null; net.role = null;
-  net.hostChar = null; net.guestChar = null;
-  net.sentKeys.clear(); net.evq = []; net.snap = null;
-  net.inLobby = false; net.lb = { self: "", peer: "" };
-  netCloseLobby();
-  if (was && (state === "battle" || state === "paused")) {
-    paused = false; keys.clear(); originalHomeRef();
-  } else if (!was && state === "modes") {
-    screen("modeScreen");
-  }
-}
-function netCode4() {
-  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let s = "";
-  for (let i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
-  return s;
-}
-async function netCreate() {
-  netCleanup(true);
-  $("a3manBox").style.display = "none";
-  $("a3netJoinBox").style.display = "none";
-  netStatus("Создаю комнату...");
-  net.lastAction = "create";
-  const code = netCode4();
-  let room;
-  try {
-    room = await tryJoin(code);
-  } catch (e) {
-    netFail("Не удалось открыть комнату", e);
-    return;
-  }
-  net.role = "host";
-  net.room = room;
-  net.peer = { destroy: () => { try { room.leave(); } catch (e) {} } };
-  net.conn = netMakeTryConn(room);
-  netBindConn();
-  net.code = code;
-  $("a3netCodeBox").textContent = "КОД КОМНАТЫ: " + code;
-  $("a3netCodeBox").style.display = "block";
-  netStatus("Комната " + code + " готова — отправь код сопернику и жди");
-}
-async function netJoin() {
-  const v = ($("a3netCodeIn").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (v.length !== 4) { netStatus("Введи код из 4 символов"); return; }
-  netCleanup(true);
-  $("a3manBox").style.display = "none";
-  $("a3netJoinBox").style.display = "none";
-  net.lastAction = "join";
-  netStatus("Подключаюсь к " + v + "...");
-  let room;
-  try {
-    room = await tryJoin(v);
-  } catch (e) {
-    netFail("Не удалось войти в комнату", e);
-    return;
-  }
-  net.role = "guest";
-  net.room = room;
-  net.peer = { destroy: () => { try { room.leave(); } catch (e) {} } };
-  net.conn = netMakeTryConn(room);
-  netBindConn();
-  setTimeout(() => {
-    if (net.conn && !net.conn.open) {
-      netStatus("Соперника с кодом " + v + " не нашлось. Проверь код или создай свой бой");
-    }
-  }, 15000);
-}
-function netBindConn() {
-  const c = net.conn;
-  c.on("open", () => {
-    net.on = true;
-    netCloseLobby();
-    netStartSelect();
-  });
-  c.on("data", d => netHandle(d));
-  c.on("close", () => netDropped());
-  c.on("error", () => netDropped());
-}
-function netCloseLobby() { $("a3lobby").style.display = "none"; }
-function netStartSelect() {
-  arcadeMode = false;
-  tournamentMode = false;
-  mode = "online";
-  chosen = [];
-  scores = [0, 0];
-  round = 1;
-  state = "select";
-  $("title").textContent = "ВЫБЕРИ БОЙЦА";
-  buildCards();
-  screen("select");
-}
-function netPick(id) {
-  if (net.role === "host") {
-    net.hostChar = id;
-    chosen = net.guestChar != null ? [id, net.guestChar] : [id];
-    if (net.guestChar != null) showArenaSelection();
-    else $("title").textContent = "ЖДЁМ ВЫБОР СОПЕРНИКА...";
-  } else {
-    chosen = [id];
-    netMsg({ t: "char", idx: id });
-    $("title").textContent = "ЖДЁМ ХОСТА...";
-  }
-}
-function netHandle(d) {
-  if (!d || typeof d !== "object") return;
-  if (d.t === "char") {
-    net.guestChar = d.idx;
-    if (net.hostChar != null && state === "select") {
-      chosen = [net.hostChar, d.idx];
-      showArenaSelection();
-    }
-  } else if (d.t === "kd") { keys.add(d.c); pressed.add(d.c); }
-  else if (d.t === "ku") { keys.delete(d.c); }
-  else if (d.t === "start") {
-    chosen = [d.h, d.g];
-    selectedArena = d.a;
-    net.inLobby = false;
-    net.lb = { self: "", peer: "" };
-    netCloseLobby();
-    start();
-  } else if (d.t === "snap") { net.snap = d; }
-  else if (d.t === "bye") { netDropped(); }
-  else if (d.t === "over") {
-    net.inLobby = true;
-    netLobbyOpen({ sc: d.sc });
-    playSfx("victory", 0.9);
-  }
-  else if (d.t === "lb") {
-    if (net.role === "host") {
-      net.lb.peer = d.s;
-      netBroadcastLb();
-      netCheckBye();
-    }
-  }
-  else if (d.t === "lbs") {
-    if (net.role === "guest") {
-      net.lb.peer = d.h;
-      netCheckBye();
-    }
-  }
-  else if (d.t === "bye2") { netFinishBye(); }
-}
-const NET_F = ["x", "y", "vx", "vy", "dir", "hp", "meter", "stun",
-  "softStun", "block", "crouch", "moving", "walkPhase", "hitFlash",
-  "combo", "comboTime", "landed", "spin", "spinSpeed", "grabCd",
-  "totalDamage", "hits", "maxCombo", "superUses", "fightDuration",
-  "isDead", "isWinner"];
-function netEnc(p, idx) {
-  if (!p) return null;
-  const d = {};
-  for (const k of NET_F) d[k] = p[k];
-  if (p.attack) {
-    const A = p.attack;
-    d.atk = { k: A.kind, e: A.elapsed || 0, d: A.duration || 0,
-      a: A.active || 0, r: A.reach || 0, dmg: A.damage || 0,
-      f: A.force || 0, h: A.hit !== false, c: A.connected !== false };
-  }
-  if (p.grab) d.gr = 1;
-  if (p.grabbedBy) d.gb = 1;
-  if (p.isBall) d.ib = 1;
-  if (p.wallSlam) d.ws = [p.wallSlam.t, p.wallSlam.wall, p.wallSlam.pinX, p.wallSlam.pinY];
-  return d;
-}
-function netSyncFighter(p, d, other) {
-  if (!p || !d) return;
-  for (const k of NET_F) if (k in d) p[k] = d[k];
-  if (d.atk) {
-    const A = d.atk;
-    if (!p.attack || p.attack.kind !== A.k) {
-      p.attack = { kind: A.k, duration: A.d, active: A.a, reach: A.r,
-        damage: A.dmg, force: A.f, elapsed: A.e,
-        hit: A.h !== false, connected: A.c !== false };
-    } else {
-      p.attack.elapsed = A.e;
-      p.attack.hit = A.h !== false;
-      p.attack.connected = A.c !== false;
-    }
-  } else p.attack = null;
-  p.grabbedBy = d.gb ? other : null;
-  p.grab = d.gr ? other : null;
-  p.isBall = !!d.ib;
-  p.wallSlam = d.ws ? { t: d.ws[0], wall: d.ws[1], pinX: d.ws[2], pinY: d.ws[3] } : null;
-}
-function netBuildSnap() {
-  const a = fighters3[0], b = fighters3[1];
-  const ev = net.evq;
-  net.evq = [];
-  return {
-    t: "snap",
-    f: [netEnc(a, 0), netEnc(b, 1)],
-    tm: timer, sc: scores, rd: round,
-    ph: phase, phT: phaseTimer,
-    bn: banner || "", bnT: bannerTimer || 0,
-    st: state,
-    win: (a && b) ? (a.isWinner ? 0 : 1) : 0,
-    ev: ev
-  };
-}
-function netGuestTick() {
-  if (net.inLobby) return; /* лобби: кадр боя заморожен */
-  const s = net.snap;
-  if (!s) return;
-  if (fighters3.length >= 2) {
-    netSyncFighter(fighters3[0], s.f[0], fighters3[1]);
-    netSyncFighter(fighters3[1], s.f[1], fighters3[0]);
-  }
-  timer = s.tm;
-  scores = s.sc;
-  round = s.rd;
-  phase = s.ph;
-  phaseTimer = s.phT;
-  banner = s.bn;
-  bannerTimer = s.bnT;
-  if (s.st !== net.lastState) {
-    if (s.st === "result") {
-      if (state !== "result") showWinnerScreen();
-    } else if (s.st === "paused") {
-      if (state !== "paused") {
-        paused = true; state = "paused";
-        screen("pauseScreen");
-      }
-    } else if (s.st === "battle") {
-      if (state === "paused") {
-        paused = false; state = "battle";
-        screen(null);
-      }
-    } else {
-      if (state === "battle" || state === "paused" || state === "result") home();
-    }
-    net.lastState = s.st;
-  }
-  for (const n of s.ev || []) playSfx(n, .7);
-}
-function netDropped() {
-  if (net.closing) return;
-  const was = net.on;
-  const inFight = state === "battle" || state === "paused" || state === "result";
-  net.on = false; net.role = null;
-  manCleanup();
-  if (net.conn) { try { net.conn.close(); } catch (e) {} }
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.conn = null; net.peer = null;
-  net.hostChar = null; net.guestChar = null;
-  net.sentKeys.clear(); net.evq = []; net.snap = null;
-  net.inLobby = false; net.lb = { self: "", peer: "" };
-  if (was && inFight) {
-    paused = false; keys.clear(); originalHomeRef();
-    netOpen();
-    netStatus("СОПЕРНИК ОТКЛЮЧИЛСЯ. Создай новый бой");
-  } else if (was) {
-    netOpen();
-    netStatus("Соединение потеряно");
-  }
-}
-/* ====== Лобби после матча: реванш без переподключения ====== */
-function netMatchOver() {
-  /* событие «матч окончен» обязано уйти гостю ПЕРЕД тем,
-     как хост уйдёт в лобби, — иначе гость навсегда
-     останется с последним кадром боя */
-  netMsg({ t: "over", sc: [scores[0], scores[1]] });
-  net.evq = [];
-  net.inLobby = true;
-  netLobbyOpen({ sc: [scores[0], scores[1]] });
-}
-function netLobbyOpen(info) {
-  net.lb = { self: "", peer: "" };
-  $("a3lobby").style.display = "flex";
-  $("a3manBox").style.display = "none";
-  $("a3netJoinBox").style.display = "none";
-  $("a3netRetry").style.display = "none";
-  $("a3netCodeBox").style.display = "none";
-  $("a3rematchBox").style.display = "flex";
-  $("a3remTitle").textContent = info && info.sc
-    ? "МАТЧ ОКОНЧЕН — СЧЁТ " + info.sc[0] + " : " + info.sc[1]
-    : "МАТЧ ОКОНЧЕН";
-  netLobbyUI();
-  netStatus("Продолжай или прощайся — соединение живо");
-  playMusic(GAME_MUSIC.menu);
-}
-function netBroadcastLb() {
-  if (net.role === "host")
-    netMsg({ t: "lbs", h: net.lb.self, g: net.lb.peer });
-  netLobbyUI();
-}
-function netLobbyUI() {
-  const cls = v => v ? "a3button lb-" + v : "a3button";
-  $("a3btnReady").className = cls(net.lb.self === "ready" ? "ready" : "");
-  $("a3btnPause").className = cls(net.lb.self === "pause" ? "pause" : "");
-  $("a3btnBye").className = cls(net.lb.self === "bye" ? "bye" : "");
-  const m = {
-    ready: ["СОПЕРНИК: ГОТОВ ✓", "#7dffa0"],
-    pause: ["СОПЕРНИК: НУЖНА ПАУЗА", "#ffd36a"],
-    bye: ["СОПЕРНИК: ЗАВЕРШАЕТ ИГРУ", "#ff9a9a"],
-    "": ["СОПЕРНИК: думает...", "#8fa3c8"]
-  };
-  const cur = m[net.lb.peer] || m[""];
-  $("a3remPeer").textContent = cur[0];
-  $("a3remPeer").style.color = cur[1];
-  const go = $("a3btnGo");
-  if (net.role === "host")
-    go.style.display = (net.lb.self === "ready" && net.lb.peer === "ready")
-      ? "block" : "none";
-}
-function netLbAct(kind) {
-  net.lb.self = net.lb.self === kind ? "" : kind;
-  if (net.role === "guest") netMsg({ t: "lb", s: net.lb.self });
-  netBroadcastLb();
-  netCheckBye();
-}
-function netReady() { netLbAct("ready"); }
-function netPauseBtn() { netLbAct("pause"); }
-function netBye() { netLbAct("bye"); }
-function netCheckBye() {
-  if (net.lb.self === "bye" && net.lb.peer === "bye") netFinishBye();
-}
-function netFinishBye() {
-  if (!net.on) return;
-  netMsg({ t: "bye2" });
-  net.on = false; net.inLobby = false;
-  manCleanup();
-  if (net.conn) { try { net.conn.close(); } catch (e) {} }
-  if (net.peer) { try { net.peer.destroy(); } catch (e) {} }
-  net.conn = null; net.peer = null; net.role = null;
-  net.hostChar = null; net.guestChar = null;
-  net.sentKeys.clear(); net.evq = []; net.snap = null;
-  netCloseLobby();
-  if (state === "battle" || state === "paused") {
-    paused = false; keys.clear(); originalHomeRef();
-  } else screen("modeScreen");
-}
-function netGo() {
-  if (net.role !== "host") return;
-  net.inLobby = false;
-  net.lb = { self: "", peer: "" };
-  net.evq = [];
-  netCloseLobby();
-  start();
-}
-/* ============ Резервный режим: обмен кодами без сервера ============ */
-const netMan = { pc: null, ch: null };
-function manCleanup() {
-  if (netMan.ch) {
-    netMan.ch.onmessage = null; netMan.ch.onclose = null; netMan.ch.onerror = null;
-    try { netMan.ch.close(); } catch (e) {}
-  }
-  if (netMan.pc) { try { netMan.pc.close(); } catch (e) {} }
-  netMan.pc = null; netMan.ch = null;
-}
-function netB64(s) { return btoa(unescape(encodeURIComponent(s))); }
-function netUnB64(s) { return decodeURIComponent(escape(atob(s.trim().replace(/\s+/g, "")))); }
-const NET_ICE = [{ urls: "stun:stun.l.google.com:19302" },
-  { urls: "stun:stun1.l.google.com:19302" },
-  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
-  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }];
-function manMakeConn(ch) {
-  const c = {
-    open: ch.readyState === "open",
-    send: m => { try { if (ch.readyState === "open") ch.send(JSON.stringify(m)); } catch (e) {} },
-    _h: {},
-    on: function(ev, fn) {
-      this._h[ev] = fn;
-      if (ev === "open" && this.open) fn();
-    }
-  };
-  ch.onmessage = e => {
-    let d = null;
-    try { d = JSON.parse(e.data); } catch (err) { return; }
-    if (c._h.data) c._h.data(d);
-  };
-  ch.onclose = () => { if (c._h.close) c._h.close(); };
-  ch.onerror = () => { if (c._h.error) c._h.error(); };
-  return c;
-}
-function netErrText(e) {
-  const t = e && e.type ? e.type : "";
-  if (t === "browser-incompatible") return "Браузер не поддерживает прямое соединение";
-  return "Ошибка связи. Попробуй ещё раз или используй КОД-ОБМЕН ниже";
-}
-function showNetRetry() {
-  const el = $("a3netRetry");
-  if (el) el.style.display = "block";
-}
-function netFail(head, e) {
-  const libFail = typeof TRY_ERR === "string" && TRY_ERR.length > 0;
-  const msg = libFail
-    ? "Библиотека связи не загрузилась ни с одного из " + TRY_CDNS.length + " адресов"
-    : head + " — проверь интернет или используй КОД-ОБМЕН ниже";
-  netStatus(msg);
-  const err = $("a3netErr");
-  if (err) err.textContent = libFail ? ("Причина: " + TRY_ERR) : "";
-  showNetRetry();
-  const jb = $("a3netJoinBox"), mb = $("a3manBox");
-  if (jb) jb.style.display = "flex";
-  if (mb) mb.style.display = "block";
-}
-function netRetry() {
-  const a = net.lastAction;
-  if (a === "create") netCreate();
-  else if (a === "join") netJoin();
-  else if (a === "man-host") manHost();
-  else if (a === "man-guest") manRoleGuest();
-  else netStatus("Выбери действие: создать или присоединиться");
-}
-function manOpen() {
-  netCleanup(true);
-  $("a3netJoinBox").style.display = "none";
-  $("a3netCodeBox").style.display = "none";
-  $("a3netRetry").style.display = "none";
-  $("a3manBox").style.display = "block";
-  $("a3manOutBox").style.display = "none";
-  $("a3manIn").value = "";
-  $("a3manAct").textContent = "ОТВЕТИТЬ КОДОМ";
-  netStatus("Шаг 1: выбери, кто ты — хост или соперник");
-}
-function manBack() {
-  manCleanup();
-  $("a3manBox").style.display = "none";
-  $("a3netRetry").style.display = "none";
-  netOpen();
-}
-function manHost() {
-  manCleanup();
-  net.role = "host";
-  net.lastAction = "man-host";
-  netStatus("Готовлю код приглашения (несколько секунд)...");
-  let pc;
-  try { pc = new RTCPeerConnection({ iceServers: NET_ICE }); }
-  catch (e) { netStatus("Браузер не поддерживает прямое соединение"); return; }
-  netMan.pc = pc;
-  const ch = pc.createDataChannel("sps", { ordered: true });
-  netMan.ch = ch;
-  ch.onopen = () => {
-    net.conn = manMakeConn(ch);
-    netBindConn();
-  };
-  let gathered = false;
-  const finish = () => {
-    if (gathered) return;
-    gathered = true;
-    if (!pc.localDescription) { netStatus("Не удалось создать код — попробуй ещё раз"); return; }
-    const code = netB64(JSON.stringify({ t: "o", s: pc.localDescription.sdp }));
-    const out = $("a3manOut");
-    out.value = code;
-    $("a3manOutLabel").textContent = "КОД ПРИГЛАШЕНИЯ — скопируй и отправь сопернику:";
-    $("a3manOutBox").style.display = "block";
-    $("a3manAct").textContent = "ПРИНЯТЬ ОТВЕТ";
-    netStatus("Отправь код сопернику и жди встречный код");
-  };
-  pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === "complete") finish(); };
-  pc.createOffer()
-    .then(o => pc.setLocalDescription(o))
-    .then(() => setTimeout(finish, 4000))
-    .catch(() => netStatus("Не удалось создать код — попробуй ещё раз"));
-}
-function manRoleGuest() {
-  manCleanup();
-  net.role = "guest";
-  net.lastAction = "man-guest";
-  $("a3manOutBox").style.display = "none";
-  $("a3manIn").value = "";
-  $("a3manAct").textContent = "ОТВЕТИТЬ КОДОМ";
-  netStatus("Шаг 2: вставь код приглашения от хоста и жми кнопку");
-}
-function manAct() {
-  if (net.lastAction === "man-host") manAccept();
-  else manGuest();
-}
-function manParse(raw, want, what) {
-  let d = null;
-  try { d = JSON.parse(netUnB64(raw)); } catch (e) { return null; }
-  if (!d || d.t !== want || !d.s) { netStatus("Это не " + what + " — проверь копипаст"); return null; }
-  return d;
-}
-function manGuest() {
-  const raw = ($("a3manIn").value || "").trim();
-  if (!raw) { netStatus("Вставь код приглашения от хоста"); return; }
-  const d = manParse(raw, "o", "код приглашения");
-  if (!d) return;
-  netStatus("Готовлю ответ (несколько секунд)...");
-  let pc;
-  try { pc = new RTCPeerConnection({ iceServers: NET_ICE }); }
-  catch (e) { netStatus("Браузер не поддерживает прямое соединение"); return; }
-  netMan.pc = pc;
-  pc.ondatachannel = ev => {
-    const ch = ev.channel;
-    netMan.ch = ch;
-    ch.onopen = () => {
-      net.conn = manMakeConn(ch);
-      netBindConn();
-    };
-    if (ch.readyState === "open") ch.onopen();
-  };
-  let gathered = false;
-  const finish = () => {
-    if (gathered) return;
-    gathered = true;
-    if (!pc.localDescription) { netStatus("Не удалось создать ответ — попробуй ещё раз"); return; }
-    const code = netB64(JSON.stringify({ t: "a", s: pc.localDescription.sdp }));
-    $("a3manOut").value = code;
-    $("a3manOutLabel").textContent = "ОТВЕТНЫЙ КОД — отправь его хосту:";
-    $("a3manOutBox").style.display = "block";
-    netStatus("Отправь ответ хосту — он соединит вас");
-  };
-  pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === "complete") finish(); };
-  pc.setRemoteDescription({ type: "offer", sdp: d.s })
-    .then(() => pc.createAnswer())
-    .then(a => pc.setLocalDescription(a))
-    .then(() => setTimeout(finish, 4000))
-    .catch(() => netStatus("Код не подошёл — попроси у хоста новый"));
-}
-function manAccept() {
-  const raw = ($("a3manIn").value || "").trim();
-  if (!raw) { netStatus("Вставь ответный код соперника"); return; }
-  const d = manParse(raw, "a", "ответный код");
-  if (!d) return;
-  if (!netMan.pc) { netStatus("Сначала создай код приглашения (Я ХОСТ)"); return; }
-  netStatus("Соединяю...");
-  netMan.pc.setRemoteDescription({ type: "answer", sdp: d.s })
-    .catch(() => netStatus("Код не подошёл — попроси у соперника новый"));
-}
-function manCopy() {
-  const out = $("a3manOut");
-  const v = out.value;
-  const done = () => {
-    const b = $("a3manCopy");
-    b.textContent = "СКОПИРОВАНО";
-    setTimeout(() => { b.textContent = "СКОПИРОВАТЬ"; }, 1200);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(v).then(done).catch(() => { out.select(); try { document.execCommand("copy"); done(); } catch (e) {} });
-  } else { out.select(); try { document.execCommand("copy"); done(); } catch (e) {} }
-}
-/* хук на звук: хост собирает события для гостя */
-const netOriginalPlaySfx = playSfx;
-playSfx = function(name, volume) {
-  if (net.on && net.role === "host" &&
-      (state === "battle" || state === "paused"))
-    net.evq.push(name);
-  return netOriginalPlaySfx(name, volume);
-};
-/* хук на ввод: гость пересылает свои нажатия хосту */
-const netKeysAdd = keys.add.bind(keys);
-const netKeysDel = keys.delete.bind(keys);
-const netPressAdd = pressed.add.bind(pressed);
-function netSendKey(code, down) {
-  let mapped = null;
-  const t1 = controls[1];
-  for (const k in t1) if (t1[k] === code) { mapped = code; break; }
-  if (!mapped) {
-    const map = {
-      KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp",
-      KeyS: "ArrowDown", KeyF: "Numpad1", KeyG: "Numpad2",
-      KeyH: "Numpad3", KeyR: "Numpad4", KeyT: "Numpad5"
-    };
-    mapped = map[code] || null;
-  }
-  if (!mapped) return;
-  if (down) {
-    if (!net.sentKeys.has(mapped)) {
-      net.sentKeys.add(mapped);
-      netMsg({ t: "kd", c: mapped });
-    }
-  } else if (net.sentKeys.has(mapped)) {
-    net.sentKeys.delete(mapped);
-    netMsg({ t: "ku", c: mapped });
-  }
-}
-keys.add = code => {
-  netKeysAdd(code);
-  if (net.on && net.role === "guest") netSendKey(code, true);
-};
-keys.delete = code => {
-  netKeysDel(code);
-  if (net.on && net.role === "guest") netSendKey(code, false);
-};
-pressed.add = code => {
-  netPressAdd(code);
-  if (net.on && net.role === "guest") {
-    netKeysAdd(code);  /* дедуплицируется в netSendKey */
-    netSendKey(code, true);
-  }
-};
-/* выход из боя через меню разрывает соединение */
-const originalHomeRef = home;
-home = function() {
-  if (net.on) netBack();
-  return originalHomeRef();
-};
 
 menu=home;
 startSelection=modes;
@@ -6252,7 +5902,6 @@ const previousPick=pick;
 
 pick = function(id) {
   playSfx("select", 0.55);
-  if (net.on) { netPick(id); return; }
   if (arcadeMode) {
     chosen = [id];
     startArcade();
@@ -6262,15 +5911,15 @@ pick = function(id) {
     tournamentPlayer = id;
     tournamentStep = 0;
 
-    tournamentOpponents = fighters
-      .map((fighter, index) => index)
+    tournamentOpponents = TOURNAMENT_ORDER
       .filter(index => index !== tournamentPlayer);
 
     const opponent =
       tournamentOpponents[tournamentStep];
 
     chosen = [tournamentPlayer, opponent];
-    selectedArena = tournamentArenas[tournamentStep];
+    selectedArena =
+      tournamentArenas[opponent];
 
     start();
     return;
@@ -6293,7 +5942,7 @@ pick = function(id) {
 window.addEventListener("keydown",e=>{
 
  if(e.code==="Escape"&&
- (state==="battle"||state==="paused")&&!net.inLobby){
+ (state==="battle"||state==="paused")){
 
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -6311,7 +5960,7 @@ window.addEventListener("keydown",e=>{
 },true);
 
 window.addEventListener("blur",()=>{
- if(state==="battle"&&!net.inLobby)pause();
+ if(state==="battle")pause();
 });
 
 const oldLoop=loop;
@@ -6357,80 +6006,11 @@ return {
   randomArena,
   backToFighters,
   changeDifficulty,
-  changeRounds,
-  netOpen,
-  netCreate,
-  netJoin,
-  netBack,
-  netRetry,
-  manOpen,
-  manHost,
-  manRoleGuest,
-  manAct,
-  manAccept,
-  manCopy,
-  manBack,
-  netReady,
-  netPauseBtn,
-  netBye,
-  netGo
+  changeRounds
 };
 
 })();
 </script>
 
-<style>
-#a3lobby{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#04060cd9}
-#a3lobbyBox{background:#101a2c;border:2px solid #ffd36a;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:12px;min-width:280px;max-width:92vw;text-align:center}
-#a3netStatus{color:#eee;font-size:15px;min-height:20px}
-#a3netCodeBox{color:#ffd36a;font-size:24px;font-weight:bold;letter-spacing:4px;display:none}
-#a3netJoinBox{display:flex;flex-direction:column;gap:10px}
-#a3netCodeIn{background:#0a1220;color:#ffd36a;border:1px solid #3a4a66;border-radius:8px;padding:10px;font-size:20px;text-align:center;letter-spacing:6px;text-transform:uppercase;width:170px;margin:0 auto}
-#a3manBox{display:none;flex-direction:column;gap:10px}
-#a3manBox textarea{background:#0a1220;color:#8fd0ff;border:1px solid #3a4a66;border-radius:8px;padding:8px;font-size:11px;width:100%;max-width:420px;box-sizing:border-box;resize:none;font-family:monospace;line-height:1.3}
-#a3manOutBox{display:none;flex-direction:column;gap:6px}
-#a3manOutLabel{color:#ffd36a;font-size:13px}
-.lb-ready{background:#14361f !important;border-color:#4dff88 !important;color:#7dffa0 !important}
-.lb-pause{background:#3d2f0a !important;border-color:#ffd36a !important;color:#ffe6a0 !important}
-.lb-bye{background:#3d1010 !important;border-color:#ff6a6a !important;color:#ff9a9a !important}
-</style>
-<div id="a3lobby">
- <div id="a3lobbyBox">
-  <div class="a3title" style="margin:0">ОНЛАЙН БОЙ</div>
-  <div id="a3netStatus">Создай бой и скажи код сопернику — или введи его код</div>
-  <div id="a3netErr" style="color:#ff9a9a;font-size:11px;min-height:14px;word-break:break-all"></div>
-  <div id="a3netCodeBox"></div>
-  <div id="a3netJoinBox">
-   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
-  </div>
-  <button class="a3button" id="a3netRetry" style="display:none" onclick="A3.netRetry()">ПОВТОРИТЬ</button>
-  <div style="color:#5a6a86;font-size:11px;letter-spacing:1px">— или запасной способ без серверов —</div>
-  <div id="a3manBox">
-   <div style="display:flex;gap:8px;justify-content:center">
-    <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manHost()">Я ХОСТ</button>
-    <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manRoleGuest()">Я СОПЕРНИК</button>
-   </div>
-   <textarea id="a3manIn" rows="3" placeholder="Вставь код сюда" autocomplete="off"></textarea>
-   <button class="a3button" id="a3manAct" onclick="A3.manAct()">ОТВЕТИТЬ КОДОМ</button>
-   <div id="a3manOutBox">
-    <div id="a3manOutLabel"></div>
-    <textarea id="a3manOut" rows="4" readonly></textarea>
-    <button class="a3button" id="a3manCopy" onclick="A3.manCopy()">СКОПИРОВАТЬ</button>
-   </div>
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manBack()">НАЗАД К КОДАМ</button>
-   </div>
-  <button class="a3button" onclick="A3.netBack()">НАЗАД</button>
-  <div id="a3rematchBox" style="display:none;flex-direction:column;gap:10px">
-   <div id="a3remTitle" style="color:#ffd36a;font-size:16px;font-weight:bold"></div>
-   <div id="a3remPeer" style="color:#8fa3c8;font-size:13px;min-height:16px"></div>
-   <button class="a3button" id="a3btnReady" onclick="A3.netReady()">ГОТОВ</button>
-   <button class="a3button" id="a3btnPause" onclick="A3.netPauseBtn()">НУЖНА ПАУЗА</button>
-   <button class="a3button" id="a3btnBye" onclick="A3.netBye()">СПАСИБО, Я ВСЕ</button>
-   <button class="a3button" id="a3btnGo" style="display:none;border-color:#7dffa0" onclick="A3.netGo()">В БОЙ</button>
-  </div>
- </div>
-</div>
 </body>
 </html>
