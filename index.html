@@ -5,7 +5,7 @@
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.23</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.24</title>
 <meta property="og:title" content="СВОИ ПРОТИВ СВОИХ">
 <meta property="og:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta property="og:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
@@ -1064,7 +1064,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.23",
+ text("ALPHA 0.5.9.24",
  800,151,17,"#e0d6bc");
 }
 
@@ -1233,7 +1233,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.23 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.24 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -1800,7 +1800,7 @@ const dialogues = {
   "2-1": ["Ты в воскресенье заступаешь", "Да похуй"],
   "2-4": ["У меня принтер не печатает", "А ты его включал?"],
   "4-2": ["Отвезешь в комендатуру?", "Тут такая ситуация, в общем слушай…"],
-  "4-3": ["Правда, ч то ты говядину не ешь?", "Я русский, отъебись"],
+  "4-3": ["Правда, что ты говядину не ешь?", "Я русский, отъебись"],
   "3-4": ["У меня принтер не печатает", "Вобще поебать"],
   "3-5": ["Ты не видел банку с зеленой краской?", "Машину хочешь перекрасить?"],
   "5-3": ["Когда фотографии будут готовы?", "Зеленая краска закончилась"],
@@ -2237,7 +2237,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.23";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.24";
 }
 
 function tournament() {
@@ -5548,7 +5548,7 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.23",1550,878,15,
+ text("ALPHA 0.5.9.24",1550,878,15,
   "#9b9094","right");
 }
 
@@ -5807,6 +5807,7 @@ function netBuildSnap() {
   };
 }
 function netGuestTick() {
+  if (net.inLobby) return; /* лобби: кадр боя заморожен */
   const s = net.snap;
   if (!s) return;
   if (fighters3.length >= 2) {
@@ -5863,6 +5864,11 @@ function netDropped() {
 }
 /* ====== Лобби после матча: реванш без переподключения ====== */
 function netMatchOver() {
+  /* событие «матч окончен» обязано уйти гостю ПЕРЕД тем,
+     как хост уйдёт в лобби, — иначе гость навсегда
+     останется с последним кадром боя */
+  netMsg({ t: "over", sc: [scores[0], scores[1]] });
+  net.evq = [];
   net.inLobby = true;
   netLobbyOpen({ sc: [scores[0], scores[1]] });
 }
@@ -5936,6 +5942,7 @@ function netGo() {
   if (net.role !== "host") return;
   net.inLobby = false;
   net.lb = { self: "", peer: "" };
+  net.evq = [];
   netCloseLobby();
   start();
 }
@@ -6125,7 +6132,9 @@ function manCopy() {
 /* хук на звук: хост собирает события для гостя */
 const netOriginalPlaySfx = playSfx;
 playSfx = function(name, volume) {
-  if (net.on && net.role === "host") net.evq.push(name);
+  if (net.on && net.role === "host" &&
+      (state === "battle" || state === "paused"))
+    net.evq.push(name);
   return netOriginalPlaySfx(name, volume);
 };
 /* хук на ввод: гость пересылает свои нажатия хосту */
