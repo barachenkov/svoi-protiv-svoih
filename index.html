@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.24</title>
+<title>СВОИ ПРОТИВ СВОИХ — Alpha 0.5.9.25</title>
 <meta property="og:title" content="СВОИ ПРОТИВ СВОИХ">
 <meta property="og:description" content="7 бойцов, 15 арен в проекте. Бой против компьютера, два игрока, турнир, аркада и онлайн — прямо в браузере.">
 <meta property="og:image" content="https://barachenkov.github.io/svoi-protiv-svoih/preview.png">
@@ -1064,7 +1063,7 @@ function hud(){
  text("90",800,53,53,"#ffde87");
  text("РАУНД 1",800,94,18,"#eee");
 
- text("ALPHA 0.5.9.24",
+ text("ALPHA 0.5.9.25",
  800,151,17,"#e0d6bc");
 }
 
@@ -1233,7 +1232,7 @@ function loop(now){
 autoLoad();
 requestAnimationFrame(loop);
 </script>
-<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.24 -->
+<!-- СВОИ ПРОТИВ СВОИХ — ALPHA 0.5.9.25 -->
 
 <style>
 #modeScreen,#pauseScreen,#resultScreen,#championScreen{
@@ -2237,7 +2236,7 @@ function home() {
  screen("menu");
 
  $("status").textContent=
- "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.24";
+ "СВОИ ПРОТИВ СВОИХ • ALPHA 0.5.9.25";
 }
 
 function tournament() {
@@ -5548,13 +5547,54 @@ function newMenu(){
 
  ctx.globalAlpha=1;
 
- text("ALPHA 0.5.9.24",1550,878,15,
+ text("ALPHA 0.5.9.25",1550,878,15,
   "#9b9094","right");
 }
 
 
 /* ================= ОНЛАЙН: P2P через PeerJS ================= */
 const NET_PREFIX = "spsvsv-a3-";
+const NET_APP = "svoi-protiv-svoih-alpha05925";
+let TRY_MOD = null;
+async function tryLib() {
+  if (!TRY_MOD) TRY_MOD = await import("https://esm.run/trystero");
+  return TRY_MOD;
+}
+async function tryJoin(code) {
+  const lib = await tryLib();
+  return lib.joinRoom({ iceServers: NET_ICE }, NET_APP, code);
+}
+function netMakeTryConn(room) {
+  const c = {
+    open: false,
+    _h: {},
+    on: function (ev, fn) {
+      this._h[ev] = fn;
+      if (ev === "open" && this.open) fn();
+    },
+    send: function (m) {
+      try { if (this.open) this._send(JSON.stringify(m)); } catch (e) {}
+    }
+  };
+  const [sendRaw, getRaw] = room.makeAction("m");
+  c._send = sendRaw;
+  getRaw(d => {
+    let msg = null;
+    try { msg = JSON.parse(d); } catch (e) { return; }
+    if (msg && c._h.data) c._h.data(msg);
+  });
+  room.onPeerJoin(() => {
+    if (c.open) return;
+    c.open = true;
+    if (c._h.open) c._h.open();
+  });
+  room.onPeerLeave(() => {
+    if (!c.open) return;
+    c.open = false;
+    if (c._h.close) c._h.close();
+  });
+  return c;
+}
 const net = {
   peer: null, conn: null, role: null, on: false, closing: false,
   hostChar: null, guestChar: null, sentKeys: new Set(),
@@ -5574,7 +5614,7 @@ function netStatus(t) {
 function netOpen() {
   netCleanup(false);
   $("a3lobby").style.display = "flex";
-  netStatus("Подключение код-обменом: хост жмёт «Я ХОСТ», соперник — «Я СОПЕРНИК»");
+  netStatus("Создай бой и скажи код сопернику — или введи его код");
   $("a3netCodeBox").style.display = "none";
   $("a3netRetry").style.display = "none";
   $("a3rematchBox").style.display = "none";
@@ -5616,64 +5656,57 @@ function netCode4() {
   for (let i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
   return s;
 }
-function netCreate() {
+async function netCreate() {
   netCleanup(true);
+  $("a3manBox").style.display = "none";
   $("a3netJoinBox").style.display = "none";
   netStatus("Создаю комнату...");
-  if (typeof Peer === "undefined") {
-    netStatus("PeerJS не загрузился — проверь интернет");
-    return;
-  }
   net.lastAction = "create";
   const code = netCode4();
-  const peer = new Peer(NET_PREFIX + code, { debug: 0 });
-  net.peer = peer;
-  peer.on("open", () => {
-    net.code = code;
-    $("a3netCodeBox").textContent = "КОД КОМНАТЫ: " + code;
-    $("a3netCodeBox").style.display = "block";
-    netStatus("Отправь код сопернику и жди");
-  });
-  peer.on("error", e => {
-    if (e && e.type === "unavailable-id" && !net.conn) {
-      try { peer.destroy(); } catch (err) {}
-      netCreate();
-      return;
-    }
-    netStatus(netErrText(e));
+  let room;
+  try {
+    room = await tryJoin(code);
+  } catch (e) {
+    netStatus("Не удалось открыть комнату — проверь интернет или используй КОД-ОБМЕН ниже");
     showNetRetry();
-  });
-  peer.on("connection", c => {
-    if (net.conn) { try { c.close(); } catch (e) {} return; }
-    net.conn = c;
-    net.role = "host";
-    net.lastAction = "create";
-    netBindConn();
-  });
+    return;
+  }
+  net.role = "host";
+  net.room = room;
+  net.peer = { destroy: () => { try { room.leave(); } catch (e) {} } };
+  net.conn = netMakeTryConn(room);
+  netBindConn();
+  net.code = code;
+  $("a3netCodeBox").textContent = "КОД КОМНАТЫ: " + code;
+  $("a3netCodeBox").style.display = "block";
+  netStatus("Комната " + code + " готова — отправь код сопернику и жди");
 }
-function netJoin() {
+async function netJoin() {
   const v = ($("a3netCodeIn").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (v.length !== 4) { netStatus("Введи код из 4 символов"); return; }
   netCleanup(true);
-  if (typeof Peer === "undefined") {
-    netStatus("PeerJS не загрузился — проверь интернет");
-    return;
-  }
+  $("a3manBox").style.display = "none";
   $("a3netJoinBox").style.display = "none";
   net.lastAction = "join";
   netStatus("Подключаюсь к " + v + "...");
-  const peer = new Peer({ debug: 0 });
-  net.peer = peer;
-  peer.on("open", () => {
-    netStatus("Ищу комнату " + v + "...");
-    net.conn = peer.connect(NET_PREFIX + v, { reliable: true });
-    net.role = "guest";
-    netBindConn();
-  });
-  peer.on("error", e => {
-    netStatus(netErrText(e));
+  let room;
+  try {
+    room = await tryJoin(v);
+  } catch (e) {
+    netStatus("Не удалось войти в комнату — проверь интернет или используй КОД-ОБМЕН ниже");
     showNetRetry();
-  });
+    return;
+  }
+  net.role = "guest";
+  net.room = room;
+  net.peer = { destroy: () => { try { room.leave(); } catch (e) {} } };
+  net.conn = netMakeTryConn(room);
+  netBindConn();
+  setTimeout(() => {
+    if (net.conn && !net.conn.open) {
+      netStatus("Соперника с кодом " + v + " не нашлось. Проверь код или создай свой бой");
+    }
+  }, 15000);
 }
 function netBindConn() {
   const c = net.conn;
@@ -5959,7 +5992,10 @@ function manCleanup() {
 function netB64(s) { return btoa(unescape(encodeURIComponent(s))); }
 function netUnB64(s) { return decodeURIComponent(escape(atob(s.trim().replace(/\s+/g, "")))); }
 const NET_ICE = [{ urls: "stun:stun.l.google.com:19302" },
-  { urls: "stun:stun1.l.google.com:19302" }];
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }];
 function manMakeConn(ch) {
   const c = {
     open: ch.readyState === "open",
@@ -5981,12 +6017,8 @@ function manMakeConn(ch) {
 }
 function netErrText(e) {
   const t = e && e.type ? e.type : "";
-  if (t === "network") return "Нет связи с сервером знакомства. Попробуй ещё раз или используй КОД-ОБМЕН ниже";
-  if (t === "peer-unavailable") return "Комната не найдена — проверь код или создай бой заново";
   if (t === "browser-incompatible") return "Браузер не поддерживает прямое соединение";
-  if (t === "server-error") return "Сервер знакомства недоступен. Попробуй позже или используй КОД-ОБМЕН ниже";
-  if (t === "socket-error" || t === "socket-closed") return "Связь с сервером прервана. Попробуй ещё раз или используй КОД-ОБМЕН ниже";
-  return "Ошибка связи: " + (t || "сеть") + ". Попробуй ещё раз или используй КОД-ОБМЕН ниже";
+  return "Ошибка связи. Попробуй ещё раз или используй КОД-ОБМЕН ниже";
 }
 function showNetRetry() {
   const el = $("a3netRetry");
@@ -6341,8 +6373,15 @@ return {
 <div id="a3lobby">
  <div id="a3lobbyBox">
   <div class="a3title" style="margin:0">ОНЛАЙН БОЙ</div>
-  <div id="a3netStatus">Подключение код-обменом: хост жмёт «Я ХОСТ», соперник — «Я СОПЕРНИК»</div>
+  <div id="a3netStatus">Создай бой и скажи код сопернику — или введи его код</div>
   <div id="a3netCodeBox"></div>
+  <div id="a3netJoinBox">
+   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
+   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
+   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
+  </div>
+  <button class="a3button" id="a3netRetry" style="display:none" onclick="A3.netRetry()">ПОВТОРИТЬ</button>
+  <div style="color:#5a6a86;font-size:11px;letter-spacing:1px">— или запасной способ без серверов —</div>
   <div id="a3manBox">
    <div style="display:flex;gap:8px;justify-content:center">
     <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manHost()">Я ХОСТ</button>
@@ -6356,14 +6395,7 @@ return {
     <button class="a3button" id="a3manCopy" onclick="A3.manCopy()">СКОПИРОВАТЬ</button>
    </div>
    <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.manBack()">НАЗАД К КОДАМ</button>
-  </div>
-  <button class="a3button" id="a3netRetry" style="display:none" onclick="A3.netRetry()">ПОВТОРИТЬ</button>
-  <div style="color:#5a6a86;font-size:11px;letter-spacing:1px">— или через сервер знакомства —</div>
-  <div id="a3netJoinBox">
-   <input id="a3netCodeIn" maxlength="4" placeholder="КОД" autocomplete="off">
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netCreate()">СОЗДАТЬ БОЙ</button>
-   <button class="a3button" style="font-size:13px;padding:9px 14px" onclick="A3.netJoin()">ПРИСОЕДИНИТЬСЯ</button>
-  </div>
+   </div>
   <button class="a3button" onclick="A3.netBack()">НАЗАД</button>
   <div id="a3rematchBox" style="display:none;flex-direction:column;gap:10px">
    <div id="a3remTitle" style="color:#ffd36a;font-size:16px;font-weight:bold"></div>
